@@ -1,6 +1,8 @@
+import { Link } from "react-router-dom";
+
 import { listOpenApprovals } from "../api/endpoints";
-import { LoadError, Table } from "../components/ui";
-import { formatDateTime, formatINR } from "../format";
+import { Chip, LoadError, Table } from "../components/ui";
+import { formatAge, formatINR } from "../format";
 import { useLoad } from "../useLoad";
 
 export function ApprovalsQueue() {
@@ -11,13 +13,20 @@ export function ApprovalsQueue() {
       {error && <LoadError message={error} retry={reload} />}
       {data?.length === 0 && <p>Nothing is waiting for your decision.</p>}
       {data && data.length > 0 && (
-        <Table head={["Request", "Total", "Budget", "Requested"]}>
+        <Table head={["Request", "Total", "Budget", "Age"]}>
           {data.map((approval) => (
             <tr key={approval.id}>
-              <td>{approval.request_title}</td>
-              <td>{formatINR(approval.total_inr)}</td>
+              <td>
+                <Link to={`/approvals/${approval.id}`} className="text-blue-700 underline">
+                  {approval.request_title}
+                </Link>
+              </td>
+              <td>
+                {formatINR(approval.total_inr)}{" "}
+                {approval.over_budget && <Chip tone="bad">over budget</Chip>}
+              </td>
               <td>{formatINR(approval.budget_inr)}</td>
-              <td>{formatDateTime(approval.requested_at)}</td>
+              <td>{formatAge(approval.requested_at)}</td>
             </tr>
           ))}
         </Table>

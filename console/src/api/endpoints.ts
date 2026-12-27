@@ -14,6 +14,8 @@ export type RunDetail = Schemas["RunDetail"];
 export type RunUsage = Schemas["RunUsage"];
 export type TimelineEvent = Schemas["TimelineEvent"];
 export type ApprovalSummary = Schemas["ApprovalSummary"];
+export type ApprovalDetail = Schemas["ApprovalDetail"];
+export type Decision = Schemas["ApprovalDecision"];
 export type ChainStatus = Schemas["ChainStatus"];
 
 export const login = (email: string, password: string) =>
@@ -53,4 +55,7 @@ export async function getTimeline(runId: string, afterSeq: number): Promise<Time
 }
 
 export const listOpenApprovals = () => get<ApprovalSummary[]>("/approvals?status=open");
+export const getApproval = (id: string) => get<ApprovalDetail>(`/approvals/${id}`);
+export const decideApproval = (id: string, decision: Decision) =>
+  post<Schemas["DecisionAccepted"]>(`/approvals/${id}/decision`, decision);
 export const verifyAudit = () => get<Record<string, ChainStatus>>("/admin/audit/verify");

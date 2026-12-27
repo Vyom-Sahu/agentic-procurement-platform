@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "./auth/AuthContext";
 import { RequireApprover, RequireUser } from "./auth/guards";
 import { Shell } from "./components/Shell";
+import { ApprovalDetail } from "./pages/ApprovalDetail";
 import { ApprovalsQueue } from "./pages/ApprovalsQueue";
 import { LoginPage } from "./pages/LoginPage";
 import { RequestCreate } from "./pages/RequestCreate";
@@ -21,6 +22,7 @@ export function App() {
             <Route path="/requests/:id" element={<RequestDetail />} />
             <Route element={<RequireApprover />}>
               <Route path="/approvals" element={<ApprovalsQueue />} />
+              <Route path="/approvals/:id" element={<ApprovalDetail />} />
             </Route>
             <Route path="*" element={<Navigate to="/requests" replace />} />
           </Route>
