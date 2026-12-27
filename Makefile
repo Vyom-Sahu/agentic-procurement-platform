@@ -2,7 +2,7 @@ SHELL := /bin/bash
 .NOTPARALLEL:
 
 .PHONY: up down prewarm-models schema-erp schema-rag migrate seed-erp gen-docs ingest seed-users seed \
-	test lint type gen-api demo-smoke demo demo-live extraction-report pitch-metrics
+	test lint type gen-api env-file bootstrap demo-smoke demo demo-live extraction-report pitch-metrics
 
 up:
 	docker compose up -d --wait
@@ -53,8 +53,19 @@ type:
 gen-api:
 	@echo "pending: lands in todo 30"
 
-demo-smoke: prewarm-models
-	@echo "pending: lands in todo 29"
+env-file:
+	@test -f .env || cp .env.example .env
+
+# Everything a demo needs, in the only order that works: the databases exist before the servers.
+bootstrap: env-file prewarm-models
+	docker compose up -d --wait postgres supplier-portal
+	$(MAKE) migrate
+	$(MAKE) seed
+	docker compose up -d --wait api mcp-erp-sql mcp-documents mcp-supplier
+
+demo-smoke: export LLM_PROVIDER = fake
+demo-smoke: bootstrap
+	uv run python scripts/demo_smoke.py
 
 demo: prewarm-models
 	@echo "pending: lands in todo 34"

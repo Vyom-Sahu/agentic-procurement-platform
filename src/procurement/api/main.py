@@ -10,7 +10,7 @@ from procurement.adapters.erp_writer import LocalERPWriter
 from procurement.api.container import Container, build_container
 from procurement.api.middleware.audit import AuditMiddleware
 from procurement.api.middleware.body_limit import UploadBodyLimitMiddleware
-from procurement.api.routers import admin, auth, quotations, requests, runs
+from procurement.api.routers import admin, approvals, auth, quotations, requests, runs
 from procurement.api.run_engine import RunEngine
 from procurement.config import Settings, get_settings
 from procurement.orchestration.graph import build_graph
@@ -67,6 +67,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(quotations.router)
     app.include_router(quotations.suppliers_router)
     app.include_router(runs.router)
+    app.include_router(approvals.router)
     app.include_router(admin.router)
 
     @app.get("/health", tags=["health"])

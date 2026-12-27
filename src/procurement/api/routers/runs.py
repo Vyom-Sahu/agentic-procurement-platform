@@ -12,7 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from procurement.api.access import visible_request
 from procurement.api.deps import ContainerDep, SessionDep, require_scopes
 from procurement.auth.protocol import Principal
-from procurement.db.models import PurchaseRequest, Run, RunEvent
+from procurement.db.models import Approval, PurchaseRequest, Run, RunEvent
 from procurement.orchestration.usage import RunUsage, summarize_usage
 
 router = APIRouter(prefix="/runs", tags=["runs"])
@@ -37,6 +37,7 @@ class RunSummary(BaseModel):
 class RunDetail(RunSummary):
     # The node that started last; null before the first node and after the end.
     current_node: str | None
+    approval_id: UUID | None
     events_dropped: int
     usage: RunUsage
 
@@ -95,6 +96,7 @@ async def get_run(
     return RunDetail(
         **RunSummary.model_validate(run).model_dump(),
         current_node=await _current_node(session, run),
+        approval_id=await session.scalar(select(Approval.id).where(Approval.run_id == run_id)),
         events_dropped=run.events_dropped,
         usage=await summarize_usage(session, run_id, container.settings),
     )
