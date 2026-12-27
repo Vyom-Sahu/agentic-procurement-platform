@@ -1,0 +1,27 @@
+{
+  "supplier_name_extracted": "Laptara Distribution LLP",
+  "currency": "INR",
+  "items": [
+    {
+      "sku": "LAP-BIZ-14",
+      "description": "Business laptop 14 inch, 16 GB RAM, 512 GB SSD",
+      "qty": 10.0,
+      "unit_price": 79900.0,
+      "line_total": 799000.0
+    },
+    {
+      "sku": "PER-BAG-14",
+      "description": "Laptop backpack 14 inch",
+      "qty": 10.0,
+      "unit_price": 1750.0,
+      "line_total": 17500.0
+    }
+  ],
+  "subtotal": 816500.0,
+  "tax": 146970.0,
+  "total": 963470.0,
+  "delivery_days": 18,
+  "payment_terms": "30 days net",
+  "validity": "2027-12-31",
+  "notes": ""
+}

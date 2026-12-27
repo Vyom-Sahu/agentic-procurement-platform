@@ -1,0 +1,27 @@
+{
+  "supplier_name_extracted": "Zentavo Compute Pvt. Ltd.",
+  "currency": "INR",
+  "items": [
+    {
+      "sku": "LAP-BIZ-14",
+      "description": "Business laptop 14 inch, 16 GB RAM, 512 GB SSD",
+      "qty": 10.0,
+      "unit_price": 82000.0,
+      "line_total": 820000.0
+    },
+    {
+      "sku": "PER-BAG-14",
+      "description": "Laptop backpack 14 inch",
+      "qty": 10.0,
+      "unit_price": 1850.0,
+      "line_total": 18500.0
+    }
+  ],
+  "subtotal": 838500.0,
+  "tax": 150930.0,
+  "total": 989430.0,
+  "delivery_days": 10,
+  "payment_terms": "30 days net",
+  "validity": "2027-12-31",
+  "notes": ""
+}

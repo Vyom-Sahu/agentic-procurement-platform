@@ -1,0 +1,3 @@
+*.pdf binary
+samples/quotations/manifest.json text eol=lf
+src/procurement/fixtures/extraction/*.json text eol=lf

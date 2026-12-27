@@ -1,0 +1,27 @@
+{
+  "supplier_name_extracted": "Aasanika Seating Pvt. Ltd.",
+  "currency": "INR",
+  "items": [
+    {
+      "sku": "CHR-ERG-01",
+      "description": "Ergonomic office chair, mesh back, adjustable arms",
+      "qty": 20.0,
+      "unit_price": 11400.0,
+      "line_total": 228000.0
+    },
+    {
+      "sku": "CHR-VIS-01",
+      "description": "Visitor chair, stackable",
+      "qty": 4.0,
+      "unit_price": 3700.0,
+      "line_total": 14800.0
+    }
+  ],
+  "subtotal": 242800.0,
+  "tax": 43704.0,
+  "total": 286504.0,
+  "delivery_days": 9,
+  "payment_terms": "30 days net",
+  "validity": "2027-12-31",
+  "notes": ""
+}

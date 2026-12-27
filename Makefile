@@ -31,7 +31,7 @@ seed-erp:
 	uv run python scripts/seed_erp.py
 
 gen-docs:
-	@echo "pending: lands in todo 7"
+	uv run python scripts/generate_sample_docs.py --check
 
 ingest: prewarm-models
 	@echo "pending: lands in todo 13"

@@ -1,0 +1,74 @@
+[
+  {
+    "filename": "laptops-zentavo-compute.pdf",
+    "sha256": "820460ad4dfea7c6bdeed89c7995215a2a323c2b573461ba506f63a7e7b8dedc",
+    "supplier_id": 1,
+    "set": "laptops",
+    "requested_sku": "LAP-BIZ-14",
+    "requested_qty": 10,
+    "has_arithmetic_error": false
+  },
+  {
+    "filename": "laptops-bytekaveri-systems.pdf",
+    "sha256": "eb4553da2be598d231f8efad2855b3c1f808a395239ded0f1bb23af353286095",
+    "supplier_id": 2,
+    "set": "laptops",
+    "requested_sku": "LAP-BIZ-14",
+    "requested_qty": 10,
+    "has_arithmetic_error": false
+  },
+  {
+    "filename": "laptops-laptara-distribution.pdf",
+    "sha256": "321389562d3bdc21eec526b7b6de1026bfe2eaf978a5b43900b4cf1b55ff11db",
+    "supplier_id": 3,
+    "set": "laptops",
+    "requested_sku": "LAP-BIZ-14",
+    "requested_qty": 10,
+    "has_arithmetic_error": false
+  },
+  {
+    "filename": "laptops-qwikdeal-infotech.pdf",
+    "sha256": "4f14ba4498182d699f31df9206888fb09152f818c8d881a818fa37df40e90e19",
+    "supplier_id": 4,
+    "set": "laptops",
+    "requested_sku": "LAP-BIZ-14",
+    "requested_qty": 10,
+    "has_arithmetic_error": true
+  },
+  {
+    "filename": "office-chairs-aasanika-seating.pdf",
+    "sha256": "7ed573e626028cd1a3c535d1d85012565a9d323df63963be4022830bb4702eb7",
+    "supplier_id": 5,
+    "set": "office-chairs",
+    "requested_sku": "CHR-ERG-01",
+    "requested_qty": 20,
+    "has_arithmetic_error": false
+  },
+  {
+    "filename": "office-chairs-ergovana-furniture.pdf",
+    "sha256": "e543fa8dbaafb31ac674c0de2b1a24698617b4db8d880d0a87519d5af7b4cc67",
+    "supplier_id": 6,
+    "set": "office-chairs",
+    "requested_sku": "CHR-ERG-01",
+    "requested_qty": 20,
+    "has_arithmetic_error": false
+  },
+  {
+    "filename": "office-chairs-karyasthal-interiors.pdf",
+    "sha256": "a799a59ce28820474709a26bd09ee21e016bb7ca89f5ae1621df2230135f3866",
+    "supplier_id": 7,
+    "set": "office-chairs",
+    "requested_sku": "CHR-ERG-01",
+    "requested_qty": 20,
+    "has_arithmetic_error": false
+  },
+  {
+    "filename": "office-chairs-kursighar-traders.pdf",
+    "sha256": "e2847513265e0cbd57b7ba49097f58fa5b683fdb36555fd1448290f40e4887cb",
+    "supplier_id": 8,
+    "set": "office-chairs",
+    "requested_sku": "CHR-ERG-01",
+    "requested_qty": 20,
+    "has_arithmetic_error": false
+  }
+]

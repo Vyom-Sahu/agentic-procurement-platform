@@ -1,0 +1,27 @@
+{
+  "supplier_name_extracted": "Ergovana Furniture LLP",
+  "currency": "INR",
+  "items": [
+    {
+      "sku": "CHR-ERG-01",
+      "description": "Ergonomic office chair, mesh back, adjustable arms",
+      "qty": 20.0,
+      "unit_price": 10900.0,
+      "line_total": 218000.0
+    },
+    {
+      "sku": "CHR-VIS-01",
+      "description": "Visitor chair, stackable",
+      "qty": 4.0,
+      "unit_price": 3600.0,
+      "line_total": 14400.0
+    }
+  ],
+  "subtotal": 232400.0,
+  "tax": 41832.0,
+  "total": 274232.0,
+  "delivery_days": 15,
+  "payment_terms": "30 days net",
+  "validity": "2027-12-31",
+  "notes": ""
+}

@@ -1,0 +1,27 @@
+{
+  "supplier_name_extracted": "Karyasthal Interiors Pvt. Ltd.",
+  "currency": "INR",
+  "items": [
+    {
+      "sku": "CHR-ERG-01",
+      "description": "Ergonomic office chair, mesh back, adjustable arms",
+      "qty": 20.0,
+      "unit_price": 10700.0,
+      "line_total": 214000.0
+    },
+    {
+      "sku": "CHR-VIS-01",
+      "description": "Visitor chair, stackable",
+      "qty": 4.0,
+      "unit_price": 3550.0,
+      "line_total": 14200.0
+    }
+  ],
+  "subtotal": 228200.0,
+  "tax": 41076.0,
+  "total": 269276.0,
+  "delivery_days": 20,
+  "payment_terms": "45 days net",
+  "validity": "2027-12-31",
+  "notes": ""
+}

@@ -1,0 +1,27 @@
+{
+  "supplier_name_extracted": "Bytekaveri Systems Pvt. Ltd.",
+  "currency": "INR",
+  "items": [
+    {
+      "sku": "LAP-BIZ-14",
+      "description": "Business laptop 14 inch, 16 GB RAM, 512 GB SSD",
+      "qty": 10.0,
+      "unit_price": 81200.0,
+      "line_total": 812000.0
+    },
+    {
+      "sku": "PER-BAG-14",
+      "description": "Laptop backpack 14 inch",
+      "qty": 10.0,
+      "unit_price": 1900.0,
+      "line_total": 19000.0
+    }
+  ],
+  "subtotal": 831000.0,
+  "tax": 149580.0,
+  "total": 980580.0,
+  "delivery_days": 14,
+  "payment_terms": "45 days net",
+  "validity": "2027-12-31",
+  "notes": ""
+}
