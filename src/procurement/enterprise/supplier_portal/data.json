@@ -1,0 +1,1168 @@
+{
+ "_about": "Simulated supplier portal data. Supplier ids and skus match scripts/seed_erp.py (SUPPLIERS and PRODUCTS); the inactive supplier is absent. Prices are INR per unit.",
+ "catalog": {
+  "1": [
+   {
+    "sku": "LAP-BIZ-14",
+    "price_inr": 81350,
+    "moq": 1,
+    "stock": 116
+   },
+   {
+    "sku": "LAP-BIZ-15",
+    "price_inr": 90880,
+    "moq": 1,
+    "stock": 108
+   },
+   {
+    "sku": "LAP-ULT-13",
+    "price_inr": 116840,
+    "moq": 1,
+    "stock": 37
+   },
+   {
+    "sku": "LAP-DEV-16",
+    "price_inr": 117750,
+    "moq": 5,
+    "stock": 30
+   },
+   {
+    "sku": "LAP-STD-14",
+    "price_inr": 64390,
+    "moq": 1,
+    "stock": 162
+   },
+   {
+    "sku": "MON-24-FHD",
+    "price_inr": 11850,
+    "moq": 1,
+    "stock": 157
+   },
+   {
+    "sku": "MON-27-QHD",
+    "price_inr": 21600,
+    "moq": 1,
+    "stock": 161
+   },
+   {
+    "sku": "MON-27-4K",
+    "price_inr": 32200,
+    "moq": 1,
+    "stock": 163
+   },
+   {
+    "sku": "MON-34-UW",
+    "price_inr": 45930,
+    "moq": 1,
+    "stock": 159
+   },
+   {
+    "sku": "MON-ARM-01",
+    "price_inr": 4260,
+    "moq": 5,
+    "stock": 95
+   }
+  ],
+  "2": [
+   {
+    "sku": "LAP-BIZ-14",
+    "price_inr": 82730,
+    "moq": 1,
+    "stock": 78
+   },
+   {
+    "sku": "LAP-BIZ-15",
+    "price_inr": 90420,
+    "moq": 1,
+    "stock": 162
+   },
+   {
+    "sku": "LAP-ULT-13",
+    "price_inr": 122330,
+    "moq": 5,
+    "stock": 88
+   },
+   {
+    "sku": "LAP-DEV-16",
+    "price_inr": 115840,
+    "moq": 5,
+    "stock": 57
+   },
+   {
+    "sku": "LAP-STD-14",
+    "price_inr": 64280,
+    "moq": 5,
+    "stock": 25
+   },
+   {
+    "sku": "NET-SW-24",
+    "price_inr": 38860,
+    "moq": 1,
+    "stock": 102
+   },
+   {
+    "sku": "NET-SW-48",
+    "price_inr": 73050,
+    "moq": 5,
+    "stock": 32
+   },
+   {
+    "sku": "NET-AP-06",
+    "price_inr": 16250,
+    "moq": 1,
+    "stock": 30
+   },
+   {
+    "sku": "NET-RT-01",
+    "price_inr": 55840,
+    "moq": 5,
+    "stock": 87
+   },
+   {
+    "sku": "NET-CB-06",
+    "price_inr": 8710,
+    "moq": 1,
+    "stock": 133
+   }
+  ],
+  "3": [
+   {
+    "sku": "LAP-BIZ-14",
+    "price_inr": 79150,
+    "moq": 1,
+    "stock": 70
+   },
+   {
+    "sku": "LAP-BIZ-15",
+    "price_inr": 89950,
+    "moq": 5,
+    "stock": 115
+   },
+   {
+    "sku": "LAP-ULT-13",
+    "price_inr": 110450,
+    "moq": 5,
+    "stock": 117
+   },
+   {
+    "sku": "LAP-DEV-16",
+    "price_inr": 116140,
+    "moq": 5,
+    "stock": 155
+   },
+   {
+    "sku": "LAP-STD-14",
+    "price_inr": 64690,
+    "moq": 5,
+    "stock": 74
+   },
+   {
+    "sku": "PER-KBM-01",
+    "price_inr": 2330,
+    "moq": 1,
+    "stock": 18
+   },
+   {
+    "sku": "PER-DCK-01",
+    "price_inr": 12170,
+    "moq": 1,
+    "stock": 16
+   },
+   {
+    "sku": "PER-HDS-01",
+    "price_inr": 8880,
+    "moq": 1,
+    "stock": 47
+   },
+   {
+    "sku": "PER-CAM-01",
+    "price_inr": 7300,
+    "moq": 1,
+    "stock": 131
+   },
+   {
+    "sku": "PER-BAG-14",
+    "price_inr": 2040,
+    "moq": 5,
+    "stock": 116
+   }
+  ],
+  "4": [
+   {
+    "sku": "LAP-BIZ-14",
+    "price_inr": 83030,
+    "moq": 5,
+    "stock": 30
+   },
+   {
+    "sku": "LAP-BIZ-15",
+    "price_inr": 84030,
+    "moq": 1,
+    "stock": 43
+   },
+   {
+    "sku": "LAP-ULT-13",
+    "price_inr": 110780,
+    "moq": 1,
+    "stock": 152
+   },
+   {
+    "sku": "LAP-DEV-16",
+    "price_inr": 123570,
+    "moq": 1,
+    "stock": 68
+   },
+   {
+    "sku": "LAP-STD-14",
+    "price_inr": 61950,
+    "moq": 1,
+    "stock": 169
+   },
+   {
+    "sku": "MON-24-FHD",
+    "price_inr": 10610,
+    "moq": 5,
+    "stock": 134
+   },
+   {
+    "sku": "MON-27-QHD",
+    "price_inr": 20670,
+    "moq": 1,
+    "stock": 102
+   },
+   {
+    "sku": "MON-27-4K",
+    "price_inr": 32790,
+    "moq": 1,
+    "stock": 147
+   },
+   {
+    "sku": "MON-34-UW",
+    "price_inr": 49390,
+    "moq": 1,
+    "stock": 52
+   },
+   {
+    "sku": "MON-ARM-01",
+    "price_inr": 4000,
+    "moq": 1,
+    "stock": 179
+   }
+  ],
+  "5": [
+   {
+    "sku": "CHR-ERG-01",
+    "price_inr": 12190,
+    "moq": 1,
+    "stock": 57
+   },
+   {
+    "sku": "CHR-ERG-02",
+    "price_inr": 14780,
+    "moq": 1,
+    "stock": 177
+   },
+   {
+    "sku": "CHR-VIS-01",
+    "price_inr": 4000,
+    "moq": 1,
+    "stock": 76
+   },
+   {
+    "sku": "CHR-EXE-01",
+    "price_inr": 20560,
+    "moq": 1,
+    "stock": 147
+   },
+   {
+    "sku": "CHR-STO-01",
+    "price_inr": 6870,
+    "moq": 1,
+    "stock": 86
+   },
+   {
+    "sku": "DSK-STD-12",
+    "price_inr": 10190,
+    "moq": 1,
+    "stock": 129
+   },
+   {
+    "sku": "DSK-STD-15",
+    "price_inr": 13370,
+    "moq": 1,
+    "stock": 35
+   },
+   {
+    "sku": "DSK-HGT-14",
+    "price_inr": 32360,
+    "moq": 1,
+    "stock": 67
+   },
+   {
+    "sku": "DSK-MTG-24",
+    "price_inr": 43750,
+    "moq": 1,
+    "stock": 137
+   },
+   {
+    "sku": "DSK-PED-03",
+    "price_inr": 6850,
+    "moq": 1,
+    "stock": 184
+   }
+  ],
+  "6": [
+   {
+    "sku": "CHR-ERG-01",
+    "price_inr": 12090,
+    "moq": 1,
+    "stock": 137
+   },
+   {
+    "sku": "CHR-ERG-02",
+    "price_inr": 15260,
+    "moq": 1,
+    "stock": 37
+   },
+   {
+    "sku": "CHR-VIS-01",
+    "price_inr": 3970,
+    "moq": 5,
+    "stock": 117
+   },
+   {
+    "sku": "CHR-EXE-01",
+    "price_inr": 20360,
+    "moq": 1,
+    "stock": 47
+   },
+   {
+    "sku": "CHR-STO-01",
+    "price_inr": 7690,
+    "moq": 1,
+    "stock": 171
+   },
+   {
+    "sku": "DSK-STD-12",
+    "price_inr": 9910,
+    "moq": 1,
+    "stock": 54
+   },
+   {
+    "sku": "DSK-STD-15",
+    "price_inr": 11810,
+    "moq": 1,
+    "stock": 149
+   },
+   {
+    "sku": "DSK-HGT-14",
+    "price_inr": 32200,
+    "moq": 1,
+    "stock": 69
+   },
+   {
+    "sku": "DSK-MTG-24",
+    "price_inr": 40510,
+    "moq": 1,
+    "stock": 165
+   },
+   {
+    "sku": "DSK-PED-03",
+    "price_inr": 6530,
+    "moq": 1,
+    "stock": 30
+   }
+  ],
+  "7": [
+   {
+    "sku": "CHR-ERG-01",
+    "price_inr": 12270,
+    "moq": 5,
+    "stock": 143
+   },
+   {
+    "sku": "CHR-ERG-02",
+    "price_inr": 14760,
+    "moq": 1,
+    "stock": 127
+   },
+   {
+    "sku": "CHR-VIS-01",
+    "price_inr": 3610,
+    "moq": 1,
+    "stock": 59
+   },
+   {
+    "sku": "CHR-EXE-01",
+    "price_inr": 20360,
+    "moq": 1,
+    "stock": 98
+   },
+   {
+    "sku": "CHR-STO-01",
+    "price_inr": 7360,
+    "moq": 1,
+    "stock": 158
+   }
+  ],
+  "8": [
+   {
+    "sku": "CHR-ERG-01",
+    "price_inr": 11340,
+    "moq": 1,
+    "stock": 144
+   },
+   {
+    "sku": "CHR-ERG-02",
+    "price_inr": 15210,
+    "moq": 1,
+    "stock": 128
+   },
+   {
+    "sku": "CHR-VIS-01",
+    "price_inr": 3860,
+    "moq": 1,
+    "stock": 192
+   },
+   {
+    "sku": "CHR-EXE-01",
+    "price_inr": 19880,
+    "moq": 5,
+    "stock": 144
+   },
+   {
+    "sku": "CHR-STO-01",
+    "price_inr": 7660,
+    "moq": 1,
+    "stock": 158
+   },
+   {
+    "sku": "DSK-STD-12",
+    "price_inr": 10380,
+    "moq": 1,
+    "stock": 121
+   },
+   {
+    "sku": "DSK-STD-15",
+    "price_inr": 12290,
+    "moq": 1,
+    "stock": 124
+   },
+   {
+    "sku": "DSK-HGT-14",
+    "price_inr": 31660,
+    "moq": 1,
+    "stock": 54
+   },
+   {
+    "sku": "DSK-MTG-24",
+    "price_inr": 40900,
+    "moq": 1,
+    "stock": 50
+   },
+   {
+    "sku": "DSK-PED-03",
+    "price_inr": 6980,
+    "moq": 5,
+    "stock": 139
+   }
+  ],
+  "9": [
+   {
+    "sku": "NET-SW-24",
+    "price_inr": 40210,
+    "moq": 1,
+    "stock": 195
+   },
+   {
+    "sku": "NET-SW-48",
+    "price_inr": 72180,
+    "moq": 5,
+    "stock": 65
+   },
+   {
+    "sku": "NET-AP-06",
+    "price_inr": 17220,
+    "moq": 1,
+    "stock": 101
+   },
+   {
+    "sku": "NET-RT-01",
+    "price_inr": 56240,
+    "moq": 5,
+    "stock": 99
+   },
+   {
+    "sku": "NET-CB-06",
+    "price_inr": 8540,
+    "moq": 1,
+    "stock": 43
+   }
+  ],
+  "10": [
+   {
+    "sku": "PRN-LAS-MO",
+    "price_inr": 19910,
+    "moq": 1,
+    "stock": 36
+   },
+   {
+    "sku": "PRN-LAS-CO",
+    "price_inr": 44850,
+    "moq": 1,
+    "stock": 84
+   },
+   {
+    "sku": "PRN-MFP-A3",
+    "price_inr": 145710,
+    "moq": 1,
+    "stock": 118
+   },
+   {
+    "sku": "PRN-LBL-01",
+    "price_inr": 13020,
+    "moq": 5,
+    "stock": 194
+   },
+   {
+    "sku": "PRN-TON-BK",
+    "price_inr": 5360,
+    "moq": 1,
+    "stock": 123
+   }
+  ],
+  "11": [
+   {
+    "sku": "STA-PAP-A4",
+    "price_inr": 1550,
+    "moq": 1,
+    "stock": 81
+   },
+   {
+    "sku": "STA-NBK-A5",
+    "price_inr": 640,
+    "moq": 1,
+    "stock": 46
+   },
+   {
+    "sku": "STA-PEN-BL",
+    "price_inr": 520,
+    "moq": 5,
+    "stock": 83
+   },
+   {
+    "sku": "STA-WBM-04",
+    "price_inr": 180,
+    "moq": 1,
+    "stock": 43
+   },
+   {
+    "sku": "STA-FLD-A4",
+    "price_inr": 700,
+    "moq": 1,
+    "stock": 175
+   }
+  ],
+  "12": [
+   {
+    "sku": "MON-24-FHD",
+    "price_inr": 10740,
+    "moq": 5,
+    "stock": 143
+   },
+   {
+    "sku": "MON-27-QHD",
+    "price_inr": 21390,
+    "moq": 1,
+    "stock": 79
+   },
+   {
+    "sku": "MON-27-4K",
+    "price_inr": 32400,
+    "moq": 1,
+    "stock": 146
+   },
+   {
+    "sku": "MON-34-UW",
+    "price_inr": 46370,
+    "moq": 5,
+    "stock": 183
+   },
+   {
+    "sku": "MON-ARM-01",
+    "price_inr": 4480,
+    "moq": 1,
+    "stock": 191
+   }
+  ],
+  "13": [
+   {
+    "sku": "PER-KBM-01",
+    "price_inr": 2390,
+    "moq": 1,
+    "stock": 118
+   },
+   {
+    "sku": "PER-DCK-01",
+    "price_inr": 13240,
+    "moq": 1,
+    "stock": 33
+   },
+   {
+    "sku": "PER-HDS-01",
+    "price_inr": 8750,
+    "moq": 1,
+    "stock": 29
+   },
+   {
+    "sku": "PER-CAM-01",
+    "price_inr": 6800,
+    "moq": 1,
+    "stock": 168
+   },
+   {
+    "sku": "PER-BAG-14",
+    "price_inr": 1820,
+    "moq": 1,
+    "stock": 55
+   }
+  ],
+  "14": [
+   {
+    "sku": "PER-KBM-01",
+    "price_inr": 2360,
+    "moq": 1,
+    "stock": 155
+   },
+   {
+    "sku": "PER-DCK-01",
+    "price_inr": 13440,
+    "moq": 1,
+    "stock": 70
+   },
+   {
+    "sku": "PER-HDS-01",
+    "price_inr": 8840,
+    "moq": 1,
+    "stock": 136
+   },
+   {
+    "sku": "PER-CAM-01",
+    "price_inr": 6640,
+    "moq": 1,
+    "stock": 38
+   },
+   {
+    "sku": "PER-BAG-14",
+    "price_inr": 1840,
+    "moq": 1,
+    "stock": 115
+   },
+   {
+    "sku": "NET-SW-24",
+    "price_inr": 39210,
+    "moq": 1,
+    "stock": 164
+   },
+   {
+    "sku": "NET-SW-48",
+    "price_inr": 69850,
+    "moq": 5,
+    "stock": 98
+   },
+   {
+    "sku": "NET-AP-06",
+    "price_inr": 16000,
+    "moq": 1,
+    "stock": 26
+   },
+   {
+    "sku": "NET-RT-01",
+    "price_inr": 57560,
+    "moq": 5,
+    "stock": 194
+   },
+   {
+    "sku": "NET-CB-06",
+    "price_inr": 8970,
+    "moq": 1,
+    "stock": 190
+   }
+  ]
+ },
+ "delivery_estimates": {
+  "1": {
+   "LAP-BIZ-14": {
+    "days": 10,
+    "confidence": 0.97
+   },
+   "LAP-BIZ-15": {
+    "days": 16,
+    "confidence": 0.97
+   },
+   "LAP-ULT-13": {
+    "days": 13,
+    "confidence": 0.94
+   },
+   "LAP-DEV-16": {
+    "days": 20,
+    "confidence": 0.92
+   },
+   "LAP-STD-14": {
+    "days": 16,
+    "confidence": 0.94
+   },
+   "MON-24-FHD": {
+    "days": 20,
+    "confidence": 0.96
+   },
+   "MON-27-QHD": {
+    "days": 11,
+    "confidence": 0.93
+   },
+   "MON-27-4K": {
+    "days": 16,
+    "confidence": 0.92
+   },
+   "MON-34-UW": {
+    "days": 7,
+    "confidence": 0.92
+   },
+   "MON-ARM-01": {
+    "days": 14,
+    "confidence": 0.92
+   }
+  },
+  "2": {
+   "LAP-BIZ-14": {
+    "days": 15,
+    "confidence": 0.89
+   },
+   "LAP-BIZ-15": {
+    "days": 12,
+    "confidence": 0.86
+   },
+   "LAP-ULT-13": {
+    "days": 17,
+    "confidence": 0.82
+   },
+   "LAP-DEV-16": {
+    "days": 20,
+    "confidence": 0.87
+   },
+   "LAP-STD-14": {
+    "days": 18,
+    "confidence": 0.89
+   },
+   "NET-SW-24": {
+    "days": 19,
+    "confidence": 0.87
+   },
+   "NET-SW-48": {
+    "days": 21,
+    "confidence": 0.89
+   },
+   "NET-AP-06": {
+    "days": 19,
+    "confidence": 0.84
+   },
+   "NET-RT-01": {
+    "days": 19,
+    "confidence": 0.87
+   },
+   "NET-CB-06": {
+    "days": 13,
+    "confidence": 0.89
+   }
+  },
+  "3": {
+   "LAP-BIZ-14": {
+    "days": 19,
+    "confidence": 0.84
+   },
+   "LAP-BIZ-15": {
+    "days": 22,
+    "confidence": 0.79
+   },
+   "LAP-ULT-13": {
+    "days": 16,
+    "confidence": 0.84
+   },
+   "LAP-DEV-16": {
+    "days": 12,
+    "confidence": 0.8
+   },
+   "LAP-STD-14": {
+    "days": 10,
+    "confidence": 0.85
+   },
+   "PER-KBM-01": {
+    "days": 15,
+    "confidence": 0.79
+   },
+   "PER-DCK-01": {
+    "days": 10,
+    "confidence": 0.83
+   },
+   "PER-HDS-01": {
+    "days": 19,
+    "confidence": 0.79
+   },
+   "PER-CAM-01": {
+    "days": 22,
+    "confidence": 0.79
+   },
+   "PER-BAG-14": {
+    "days": 14,
+    "confidence": 0.83
+   }
+  },
+  "4": {
+   "LAP-BIZ-14": {
+    "days": 35,
+    "confidence": 0.6
+   },
+   "LAP-BIZ-15": {
+    "days": 17,
+    "confidence": 0.56
+   },
+   "LAP-ULT-13": {
+    "days": 13,
+    "confidence": 0.53
+   },
+   "LAP-DEV-16": {
+    "days": 21,
+    "confidence": 0.58
+   },
+   "LAP-STD-14": {
+    "days": 17,
+    "confidence": 0.57
+   },
+   "MON-24-FHD": {
+    "days": 19,
+    "confidence": 0.57
+   },
+   "MON-27-QHD": {
+    "days": 23,
+    "confidence": 0.59
+   },
+   "MON-27-4K": {
+    "days": 12,
+    "confidence": 0.59
+   },
+   "MON-34-UW": {
+    "days": 23,
+    "confidence": 0.57
+   },
+   "MON-ARM-01": {
+    "days": 25,
+    "confidence": 0.6
+   }
+  },
+  "5": {
+   "CHR-ERG-01": {
+    "days": 9,
+    "confidence": 0.9
+   },
+   "CHR-ERG-02": {
+    "days": 10,
+    "confidence": 0.91
+   },
+   "CHR-VIS-01": {
+    "days": 20,
+    "confidence": 0.93
+   },
+   "CHR-EXE-01": {
+    "days": 14,
+    "confidence": 0.93
+   },
+   "CHR-STO-01": {
+    "days": 14,
+    "confidence": 0.94
+   },
+   "DSK-STD-12": {
+    "days": 19,
+    "confidence": 0.89
+   },
+   "DSK-STD-15": {
+    "days": 10,
+    "confidence": 0.95
+   },
+   "DSK-HGT-14": {
+    "days": 14,
+    "confidence": 0.91
+   },
+   "DSK-MTG-24": {
+    "days": 21,
+    "confidence": 0.91
+   },
+   "DSK-PED-03": {
+    "days": 8,
+    "confidence": 0.89
+   }
+  },
+  "6": {
+   "CHR-ERG-01": {
+    "days": 16,
+    "confidence": 0.88
+   },
+   "CHR-ERG-02": {
+    "days": 20,
+    "confidence": 0.81
+   },
+   "CHR-VIS-01": {
+    "days": 19,
+    "confidence": 0.81
+   },
+   "CHR-EXE-01": {
+    "days": 8,
+    "confidence": 0.88
+   },
+   "CHR-STO-01": {
+    "days": 21,
+    "confidence": 0.84
+   },
+   "DSK-STD-12": {
+    "days": 16,
+    "confidence": 0.85
+   },
+   "DSK-STD-15": {
+    "days": 19,
+    "confidence": 0.82
+   },
+   "DSK-HGT-14": {
+    "days": 8,
+    "confidence": 0.87
+   },
+   "DSK-MTG-24": {
+    "days": 13,
+    "confidence": 0.87
+   },
+   "DSK-PED-03": {
+    "days": 22,
+    "confidence": 0.83
+   }
+  },
+  "7": {
+   "CHR-ERG-01": {
+    "days": 21,
+    "confidence": 0.8
+   },
+   "CHR-ERG-02": {
+    "days": 20,
+    "confidence": 0.83
+   },
+   "CHR-VIS-01": {
+    "days": 10,
+    "confidence": 0.8
+   },
+   "CHR-EXE-01": {
+    "days": 18,
+    "confidence": 0.8
+   },
+   "CHR-STO-01": {
+    "days": 8,
+    "confidence": 0.82
+   }
+  },
+  "8": {
+   "CHR-ERG-01": {
+    "days": 34,
+    "confidence": 0.54
+   },
+   "CHR-ERG-02": {
+    "days": 18,
+    "confidence": 0.53
+   },
+   "CHR-VIS-01": {
+    "days": 17,
+    "confidence": 0.54
+   },
+   "CHR-EXE-01": {
+    "days": 16,
+    "confidence": 0.52
+   },
+   "CHR-STO-01": {
+    "days": 27,
+    "confidence": 0.5
+   },
+   "DSK-STD-12": {
+    "days": 14,
+    "confidence": 0.55
+   },
+   "DSK-STD-15": {
+    "days": 14,
+    "confidence": 0.56
+   },
+   "DSK-HGT-14": {
+    "days": 24,
+    "confidence": 0.53
+   },
+   "DSK-MTG-24": {
+    "days": 20,
+    "confidence": 0.56
+   },
+   "DSK-PED-03": {
+    "days": 15,
+    "confidence": 0.5
+   }
+  },
+  "9": {
+   "NET-SW-24": {
+    "days": 14,
+    "confidence": 0.83
+   },
+   "NET-SW-48": {
+    "days": 13,
+    "confidence": 0.88
+   },
+   "NET-AP-06": {
+    "days": 16,
+    "confidence": 0.87
+   },
+   "NET-RT-01": {
+    "days": 16,
+    "confidence": 0.86
+   },
+   "NET-CB-06": {
+    "days": 22,
+    "confidence": 0.85
+   }
+  },
+  "10": {
+   "PRN-LAS-MO": {
+    "days": 12,
+    "confidence": 0.85
+   },
+   "PRN-LAS-CO": {
+    "days": 20,
+    "confidence": 0.86
+   },
+   "PRN-MFP-A3": {
+    "days": 10,
+    "confidence": 0.83
+   },
+   "PRN-LBL-01": {
+    "days": 13,
+    "confidence": 0.86
+   },
+   "PRN-TON-BK": {
+    "days": 22,
+    "confidence": 0.86
+   }
+  },
+  "11": {
+   "STA-PAP-A4": {
+    "days": 8,
+    "confidence": 0.88
+   },
+   "STA-NBK-A5": {
+    "days": 14,
+    "confidence": 0.93
+   },
+   "STA-PEN-BL": {
+    "days": 16,
+    "confidence": 0.92
+   },
+   "STA-WBM-04": {
+    "days": 9,
+    "confidence": 0.91
+   },
+   "STA-FLD-A4": {
+    "days": 11,
+    "confidence": 0.89
+   }
+  },
+  "12": {
+   "MON-24-FHD": {
+    "days": 18,
+    "confidence": 0.87
+   },
+   "MON-27-QHD": {
+    "days": 8,
+    "confidence": 0.88
+   },
+   "MON-27-4K": {
+    "days": 15,
+    "confidence": 0.86
+   },
+   "MON-34-UW": {
+    "days": 15,
+    "confidence": 0.84
+   },
+   "MON-ARM-01": {
+    "days": 11,
+    "confidence": 0.8
+   }
+  },
+  "13": {
+   "PER-KBM-01": {
+    "days": 13,
+    "confidence": 0.84
+   },
+   "PER-DCK-01": {
+    "days": 18,
+    "confidence": 0.86
+   },
+   "PER-HDS-01": {
+    "days": 9,
+    "confidence": 0.87
+   },
+   "PER-CAM-01": {
+    "days": 11,
+    "confidence": 0.86
+   },
+   "PER-BAG-14": {
+    "days": 12,
+    "confidence": 0.88
+   }
+  },
+  "14": {
+   "PER-KBM-01": {
+    "days": 14,
+    "confidence": 0.83
+   },
+   "PER-DCK-01": {
+    "days": 14,
+    "confidence": 0.84
+   },
+   "PER-HDS-01": {
+    "days": 13,
+    "confidence": 0.81
+   },
+   "PER-CAM-01": {
+    "days": 13,
+    "confidence": 0.78
+   },
+   "PER-BAG-14": {
+    "days": 9,
+    "confidence": 0.83
+   },
+   "NET-SW-24": {
+    "days": 17,
+    "confidence": 0.78
+   },
+   "NET-SW-48": {
+    "days": 20,
+    "confidence": 0.77
+   },
+   "NET-AP-06": {
+    "days": 22,
+    "confidence": 0.78
+   },
+   "NET-RT-01": {
+    "days": 21,
+    "confidence": 0.81
+   },
+   "NET-CB-06": {
+    "days": 18,
+    "confidence": 0.79
+   }
+  }
+ },
+ "quotes": {
+  "RFQ-0001": "received",
+  "RFQ-0002": "quoted",
+  "RFQ-0003": "declined"
+ }
+}
