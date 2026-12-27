@@ -1,0 +1,60 @@
+"""Assembly of the procurement graph. This is the only place where nodes and edges are added."""
+
+from typing import Any
+
+from langgraph.checkpoint.base import BaseCheckpointSaver
+from langgraph.graph import END, START, StateGraph
+from langgraph.graph.state import CompiledStateGraph
+from langgraph.store.base import BaseStore
+from langgraph.types import RetryPolicy, default_retry_on  # type: ignore[attr-defined]
+
+from procurement.orchestration.nodes.supervisor import PlanningError, intake, planner, router
+from procurement.orchestration.nodes.workers.fixed import (
+    extraction,
+    inventory,
+    pricing,
+    supplier_intel,
+)
+from procurement.orchestration.state import ProcurementState, WorkerTaskState
+from procurement.schemas.planning import NodeError
+
+Graph = CompiledStateGraph[ProcurementState, None, ProcurementState, ProcurementState]
+
+WORKERS = {
+    "extraction": extraction,
+    "inventory": inventory,
+    "supplier_intel": supplier_intel,
+    "pricing": pricing,
+}
+
+
+def _retry_planner(error: Exception) -> bool:
+    """An invalid plan has its own correction step and must not be retried as well."""
+    return not isinstance(error, PlanningError) and default_retry_on(error)
+
+
+def policy_check(state: ProcurementState) -> dict[str, Any]:
+    return {}
+
+
+def error_handler(state: ProcurementState) -> dict[str, NodeError]:
+    return {"failure": state["errors"][0]}
+
+
+def build_graph(checkpointer: BaseCheckpointSaver[Any], store: BaseStore) -> Graph:
+    builder = StateGraph(ProcurementState)
+    builder.add_node("intake", intake, retry_policy=RetryPolicy())
+    builder.add_node(
+        "planner", planner, retry_policy=RetryPolicy(max_attempts=3, retry_on=_retry_planner)
+    )
+    builder.add_node("router", router)
+    for name, worker in WORKERS.items():
+        builder.add_node(name, worker, input_schema=WorkerTaskState)
+        builder.add_edge(name, "router")
+    builder.add_node("policy_check", policy_check)
+    builder.add_node("error_handler", error_handler)
+    builder.add_edge(START, "intake")
+    builder.add_edge("intake", "planner")
+    builder.add_edge("policy_check", END)
+    builder.add_edge("error_handler", END)
+    return builder.compile(checkpointer=checkpointer, store=store)

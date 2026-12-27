@@ -178,6 +178,7 @@ class PurchaseRequestView(BaseModel):
     quantity: int
     needed_by: date
     budget_inr: float
+    quotation_count: int = 0
     scenario: str | None = None
 
 

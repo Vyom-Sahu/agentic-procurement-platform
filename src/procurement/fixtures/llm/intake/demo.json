@@ -1,0 +1,15 @@
+{
+  "responses": [
+    {
+      "structured": {
+        "summary": "The team needs ten business laptops for new colleagues. Supplier quotations are attached and should be compared on price, delivery time and supplier reliability.",
+        "requirements": [
+          "10 business laptops, 14 inch",
+          "16 GB RAM and 512 GB SSD",
+          "delivery before the needed-by date"
+        ],
+        "urgency": "normal"
+      }
+    }
+  ]
+}

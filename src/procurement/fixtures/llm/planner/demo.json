@@ -1,0 +1,36 @@
+{
+  "responses": [
+    {
+      "structured": {
+        "tasks": [
+          {
+            "task_id": "t1",
+            "agent": "extraction",
+            "depends_on": []
+          },
+          {
+            "task_id": "t2",
+            "agent": "inventory",
+            "depends_on": []
+          },
+          {
+            "task_id": "t3",
+            "agent": "supplier_intel",
+            "depends_on": [
+              "t1"
+            ]
+          },
+          {
+            "task_id": "t4",
+            "agent": "pricing",
+            "depends_on": [
+              "t1",
+              "t2",
+              "t3"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

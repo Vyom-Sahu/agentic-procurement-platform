@@ -24,6 +24,7 @@ from procurement.api.main import create_app
 from procurement.auth.local import issue_token
 from procurement.config import Settings, get_settings
 from procurement.db.base import create_engine
+from procurement.orchestration.persistence import Persistence, open_persistence
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -167,3 +168,9 @@ async def mcp_servers(
     monkeypatch.setenv("QUOTATION_STORE_DIR", str(tmp_path / "quotations"))
     async with running_servers(monkeypatch, getattr(request, "param", "")) as servers:
         yield servers
+
+
+@pytest.fixture
+async def persistence(database: str) -> AsyncIterator[Persistence]:
+    async with open_persistence(get_settings()) as opened:
+        yield opened
