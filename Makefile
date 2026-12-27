@@ -37,7 +37,7 @@ ingest: prewarm-models
 	@echo "pending: lands in todo 13"
 
 seed-users:
-	@echo "pending: lands in todo 9"
+	uv run python scripts/seed_users.py
 
 seed: prewarm-models seed-erp gen-docs ingest seed-users
 

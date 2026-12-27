@@ -5,13 +5,16 @@ import asyncio
 import os
 import subprocess
 import sys
-from collections.abc import AsyncIterator, Iterator
+from collections.abc import AsyncIterator, Callable, Iterator
 from pathlib import Path
+from uuid import NAMESPACE_DNS, UUID, uuid5
 
 import asyncpg
 import pytest
+from seed_users import USERS
 from sqlalchemy.ext.asyncio import AsyncEngine
 
+from procurement.auth.local import issue_token
 from procurement.config import Settings, get_settings
 from procurement.db.base import create_engine
 
@@ -65,6 +68,7 @@ def database() -> Iterator[str]:
         run_step("scripts/apply_erp_schema.py")
         run_step("-m", "alembic", "upgrade", "head")
         run_step("scripts/seed_erp.py")
+        run_step("scripts/seed_users.py")
         yield name
     finally:
         if previous is None:
@@ -86,3 +90,19 @@ async def app_engine(database: str) -> AsyncIterator[AsyncEngine]:
     engine = create_engine("app")
     yield engine
     await engine.dispose()
+
+
+@pytest.fixture
+def auth() -> Callable[..., dict[str, str]]:
+    """Return a bearer header for a seeded user, without spending a login attempt."""
+
+    def header(name: str) -> dict[str, str]:
+        email, _, roles = next(user for user in USERS if user[0] == f"{name}@local")
+        token = issue_token(get_settings(), user_id=user_id(name), email=email, roles=roles)
+        return {"Authorization": f"Bearer {token}"}
+
+    return header
+
+
+def user_id(name: str) -> UUID:
+    return uuid5(NAMESPACE_DNS, f"{name}@local")
