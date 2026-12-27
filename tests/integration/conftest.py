@@ -16,6 +16,7 @@ import httpx
 import pytest
 from seed_erp import LAPTOP_SKU
 from seed_users import USERS
+from servers import Servers, running_servers
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from procurement.api.container import Container, build_container
@@ -156,3 +157,13 @@ async def api(
         httpx.AsyncClient(transport=transport, base_url="http://test") as client,
     ):
         yield client
+
+
+@pytest.fixture
+async def mcp_servers(
+    database: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, request: pytest.FixtureRequest
+) -> AsyncIterator[Servers]:
+    """The real MCP servers. An indirect parameter sets the portal's failing endpoints."""
+    monkeypatch.setenv("QUOTATION_STORE_DIR", str(tmp_path / "quotations"))
+    async with running_servers(monkeypatch, getattr(request, "param", "")) as servers:
+        yield servers
