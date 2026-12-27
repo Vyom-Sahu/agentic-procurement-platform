@@ -267,3 +267,13 @@ def pending_run(
 @pytest.fixture
 def harness(app_engine: AsyncEngine, audit: AuditService, persistence: Persistence) -> Harness:
     return Harness(app_engine, audit, persistence)
+
+
+@pytest.fixture
+async def no_unfinished_runs(database: str) -> None:
+    """Close the runs other tests left open, so that recovery finds only this test's runs."""
+    await _admin(
+        database,
+        "UPDATE app.runs SET status = 'failed' "
+        "WHERE status IN ('pending', 'running', 'awaiting_approval')",
+    )
