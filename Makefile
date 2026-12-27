@@ -18,7 +18,7 @@ prewarm-models:
 		api sh -c 'cp -a -n /seed/. /models/fastembed/ && chown -R appuser:appuser /models/fastembed'
 
 schema-erp:
-	@echo "pending: lands in todo 5"
+	uv run python scripts/apply_erp_schema.py
 
 schema-rag:
 	@echo "pending: lands in todo 13"
@@ -28,7 +28,7 @@ migrate: prewarm-models schema-erp schema-rag
 	@echo "pending: lands in todo 18"
 
 seed-erp:
-	@echo "pending: lands in todo 5"
+	uv run python scripts/seed_erp.py
 
 gen-docs:
 	@echo "pending: lands in todo 7"

@@ -62,7 +62,9 @@ def database() -> Iterator[str]:
     get_settings.cache_clear()
     try:
         asyncio.run(_admin(name, *init))
+        run_step("scripts/apply_erp_schema.py")
         run_step("-m", "alembic", "upgrade", "head")
+        run_step("scripts/seed_erp.py")
         yield name
     finally:
         if previous is None:
