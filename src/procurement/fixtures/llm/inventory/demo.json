@@ -1,0 +1,10 @@
+{
+  "responses": [
+    {
+      "structured": {
+        "sql": "SELECT i.sku, sum(i.on_hand) AS on_hand, sum(i.reorder_point) AS reorder_point, min(i.lead_time_days) AS lead_time_days FROM erp.inventory i JOIN erp.products p ON p.sku = i.sku WHERE p.category = 'laptops' GROUP BY i.sku ORDER BY i.sku",
+        "reasoning": "Sums the stock of every product in the category over all warehouses."
+      }
+    }
+  ]
+}

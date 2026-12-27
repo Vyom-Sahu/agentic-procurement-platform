@@ -1,0 +1,16 @@
+{
+  "responses": [
+    {
+      "structured": {
+        "sql": "SELECT sku, on_hand, reorder_point, lead_time_days FROM inventory",
+        "reasoning": "Reads the stock table."
+      }
+    },
+    {
+      "structured": {
+        "sql": "SELECT i.sku, pg_sleep(1) FROM erp.inventory i",
+        "reasoning": "Reads the stock table."
+      }
+    }
+  ]
+}

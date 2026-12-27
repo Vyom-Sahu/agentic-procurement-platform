@@ -1,5 +1,6 @@
 """Assembly of the procurement graph. This is the only place where nodes and edges are added."""
 
+from collections.abc import Callable
 from typing import Any
 
 from langgraph.checkpoint.base import BaseCheckpointSaver
@@ -9,18 +10,15 @@ from langgraph.store.base import BaseStore
 from langgraph.types import RetryPolicy, default_retry_on  # type: ignore[attr-defined]
 
 from procurement.orchestration.nodes.supervisor import PlanningError, intake, planner, router
-from procurement.orchestration.nodes.workers.fixed import (
-    extraction,
-    inventory,
-    pricing,
-    supplier_intel,
-)
+from procurement.orchestration.nodes.workers.extraction import extraction
+from procurement.orchestration.nodes.workers.fixed import pricing, supplier_intel
+from procurement.orchestration.nodes.workers.inventory import inventory
 from procurement.orchestration.state import ProcurementState, WorkerTaskState
 from procurement.schemas.planning import NodeError
 
 Graph = CompiledStateGraph[ProcurementState, None, ProcurementState, ProcurementState]
 
-WORKERS = {
+WORKERS: dict[str, Callable[..., Any]] = {
     "extraction": extraction,
     "inventory": inventory,
     "supplier_intel": supplier_intel,

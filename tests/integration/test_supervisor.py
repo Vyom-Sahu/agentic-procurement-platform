@@ -3,7 +3,8 @@ from functools import wraps
 from typing import Any
 
 import pytest
-from graph_helpers import request_view, run_config, start_state
+from conftest import request_view
+from graph_helpers import run_config, start_state
 from langchain_core.callbacks import AsyncCallbackHandler
 from langgraph.types import Command, Send
 
@@ -18,7 +19,7 @@ from procurement.orchestration.nodes.supervisor import (
 )
 from procurement.orchestration.persistence import Persistence
 from procurement.orchestration.ports import ns
-from procurement.orchestration.state import WORKER_STATE_KEYS, ProcurementState
+from procurement.orchestration.state import WORKER_STATE_KEYS, ProcurementState, WorkerTaskState
 from procurement.schemas.planning import AgentResult, TaskSpec
 
 ALL_TASKS = {"t1", "t2", "t3", "t4"}
@@ -37,6 +38,18 @@ class ModelCalls(AsyncCallbackHandler):
         node = metadata["langgraph_node"]
         self.count[node] += 1
         self.prompts[node] = "\n".join(str(message.content) for message in messages[0])
+
+
+@pytest.fixture(autouse=True)
+def fixed_workers(monkeypatch: pytest.MonkeyPatch) -> None:
+    """These tests are about planning and routing, so the workers only report success."""
+
+    def worker(state: WorkerTaskState) -> dict[str, Any]:
+        task = state["task"]
+        result = AgentResult(task_id=task.task_id, agent=task.agent, ok=True)
+        return {"task_results": {task.task_id: result}}
+
+    monkeypatch.setattr(graph_module, "WORKERS", dict.fromkeys(graph_module.WORKERS, worker))
 
 
 @pytest.fixture

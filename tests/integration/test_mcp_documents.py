@@ -1,28 +1,22 @@
-import hashlib
-import io
-import json
 from collections.abc import AsyncIterator, Awaitable, Callable
-from datetime import date
 from pathlib import Path
 from typing import Any
 from uuid import UUID, uuid4
 
 import asyncpg
 import pytest
-from conftest import superuser_dsn, user_id
+from conftest import superuser_dsn
 from fastmcp import Client
 from mcp_helpers import audit_rows, call, check_bearer_and_health, failure
-from reportlab.pdfgen.canvas import Canvas
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 
 from procurement.config import get_settings
-from procurement.db.models import PurchaseRequest, QuotationDocument
+from procurement.db.models import QuotationDocument
 from procurement.mcp_servers.documents.extraction import FIXTURES, Extraction, FixtureExtractor
 from procurement.mcp_servers.documents.server import build_server
 from procurement.schemas.domain import ExtractedQuotation
+from samples import MANIFEST, sample, unknown_pdf
 
-SAMPLES = Path(__file__).resolve().parents[2] / "samples" / "quotations"
-MANIFEST = json.loads((SAMPLES / "manifest.json").read_text())
 FIRST = MANIFEST[0]
 Upload = Callable[..., Awaitable[str]]
 
@@ -41,10 +35,6 @@ class CountingExtractor(FixtureExtractor):
         return Extraction(changed, 1200, 300)
 
 
-def sample(entry: dict[str, Any]) -> bytes:
-    return (SAMPLES / entry["filename"]).read_bytes()
-
-
 @pytest.fixture(autouse=True)
 async def empty_cache(database: str) -> None:
     connection = await asyncpg.connect(superuser_dsn(database))
@@ -53,54 +43,7 @@ async def empty_cache(database: str) -> None:
 
 
 @pytest.fixture
-def store(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    monkeypatch.setenv("QUOTATION_STORE_DIR", str(tmp_path))
-    get_settings.cache_clear()
-    return tmp_path
-
-
-@pytest.fixture
-def upload(app_engine: AsyncEngine, store: Path) -> Upload:
-    async def add(content: bytes, supplier_id: int, request_id: UUID | None = None) -> str:
-        file_hash = hashlib.sha256(content).hexdigest()
-        async with AsyncSession(app_engine) as session, session.begin():
-            if request_id is None:
-                request = PurchaseRequest(
-                    id=(request_id := uuid4()),
-                    requester_id=user_id("requester"),
-                    title="t",
-                    description="",
-                    category="laptops",
-                    sku="LAP-BIZ-14",
-                    quantity=10,
-                    needed_by=date(2030, 1, 1),
-                    budget_inr=1.0,
-                )
-                session.add(request)
-                await session.flush()
-            document = QuotationDocument(
-                id=uuid4(),
-                request_id=request_id,
-                supplier_id=supplier_id,
-                original_filename="q.pdf",
-                file_hash=file_hash,
-                storage_path=f"{request_id}/{file_hash}.pdf",
-                size_bytes=len(content),
-                page_count=1,
-                uploaded_by=user_id("requester"),
-            )
-            session.add(document)
-            identifier = str(document.id)
-        folder = store / str(request_id)
-        folder.mkdir(exist_ok=True)
-        (folder / f"{file_hash}.pdf").write_bytes(content)
-        return identifier
-
-    return add
-
-
-@pytest.fixture
-async def client(store: Path) -> AsyncIterator[Client[Any]]:
+async def client(quotation_store: Path) -> AsyncIterator[Client[Any]]:
     async with Client(build_server(get_settings())) as connected:
         yield connected
 
@@ -126,7 +69,7 @@ async def test_samples_match_their_fixtures(
     assert result["cache_hit"] is False
 
 
-async def test_second_call_is_served_from_the_cache(store: Path, upload: Upload) -> None:
+async def test_second_call_is_served_from_the_cache(quotation_store: Path, upload: Upload) -> None:
     extractor = CountingExtractor()
     document_id = await upload(sample(FIRST), 1)
     async with Client(build_server(get_settings(), extractor)) as client:
@@ -147,7 +90,7 @@ async def test_second_call_is_served_from_the_cache(store: Path, upload: Upload)
 
 
 async def test_cache_entries_belong_to_one_extractor(
-    client: Client[Any], store: Path, upload: Upload
+    client: Client[Any], quotation_store: Path, upload: Upload
 ) -> None:
     document_id = await upload(sample(FIRST), 1)
     await call(client, "extract_quotation", document_id=document_id)
@@ -173,7 +116,7 @@ async def test_supplier_and_warnings_come_from_each_upload(
     assert warning.startswith("supplier_name_mismatch:'Zentavo")
 
 
-async def test_foreign_currency_is_reported(store: Path, upload: Upload) -> None:
+async def test_foreign_currency_is_reported(quotation_store: Path, upload: Upload) -> None:
     document_id = await upload(sample(FIRST), 1)
     server = build_server(get_settings(), CountingExtractor(currency="EUR"))
     async with Client(server) as client:
@@ -181,18 +124,14 @@ async def test_foreign_currency_is_reported(store: Path, upload: Upload) -> None
     assert result["quotation"]["validation_warnings"] == ["currency_not_inr:EUR"]
 
 
-async def test_typed_errors(client: Client[Any], store: Path, upload: Upload) -> None:
-    buffer = io.BytesIO()
-    canvas = Canvas(buffer)
-    canvas.drawString(72, 720, "A quotation nobody has seen")
-    canvas.save()
-    unknown = await upload(buffer.getvalue(), 1)
+async def test_typed_errors(client: Client[Any], quotation_store: Path, upload: Upload) -> None:
+    unknown = await upload(unknown_pdf(), 1)
     error = await failure(client, "extract_quotation", document_id=unknown)
     assert error["error_type"] == "unsupported_in_fake_mode"
     assert error["message"] == "free mode only knows the sample PDFs; use live mode"
 
     tampered = await upload(sample(FIRST), 1)
-    [path] = store.glob(f"*/{FIRST['sha256']}.pdf")
+    [path] = quotation_store.glob(f"*/{FIRST['sha256']}.pdf")
     path.write_bytes(path.read_bytes() + b" ")
     error = await failure(client, "extract_quotation", document_id=tampered)
     assert error["error_type"] == "extraction_failed"
@@ -235,5 +174,5 @@ async def test_one_audit_row_per_call(client: Client[Any], database: str, upload
     ]
 
 
-async def test_bearer_and_health(store: Path) -> None:
+async def test_bearer_and_health(quotation_store: Path) -> None:
     await check_bearer_and_health(build_server(get_settings()))

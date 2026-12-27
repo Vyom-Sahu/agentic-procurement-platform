@@ -2,14 +2,15 @@
 real one, so tests never leave runs, approvals or tampered audit rows in the demo database."""
 
 import asyncio
+import hashlib
 import os
 import subprocess
 import sys
-from collections.abc import AsyncIterator, Callable, Iterator
+from collections.abc import AsyncIterator, Awaitable, Callable, Iterator
 from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
-from uuid import NAMESPACE_DNS, UUID, uuid5
+from uuid import NAMESPACE_DNS, UUID, uuid4, uuid5
 
 import asyncpg
 import httpx
@@ -17,14 +18,17 @@ import pytest
 from seed_erp import LAPTOP_SKU
 from seed_users import USERS
 from servers import Servers, running_servers
-from sqlalchemy.ext.asyncio import AsyncEngine
+from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 
 from procurement.api.container import Container, build_container
 from procurement.api.main import create_app
 from procurement.auth.local import issue_token
 from procurement.config import Settings, get_settings
 from procurement.db.base import create_engine
+from procurement.db.models import PurchaseRequest, QuotationDocument
 from procurement.orchestration.persistence import Persistence, open_persistence
+from procurement.quotations.storage import storage_path
+from procurement.schemas.domain import PurchaseRequestView
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -120,11 +124,62 @@ def user_id(name: str) -> UUID:
 
 
 @pytest.fixture
-async def container(
-    database: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> AsyncIterator[Container]:
-    monkeypatch.setenv("QUOTATION_STORE_DIR", str(tmp_path / "quotations"))
+def quotation_store(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    path = tmp_path / "quotations"
+    monkeypatch.setenv("QUOTATION_STORE_DIR", str(path))
     get_settings.cache_clear()
+    return path
+
+
+@pytest.fixture
+def store_request(app_engine: AsyncEngine) -> Callable[..., Awaitable[PurchaseRequestView]]:
+    """Insert a purchase request and return it as the graph sees it."""
+
+    async def insert(**changes: Any) -> PurchaseRequestView:
+        view = request_view(**changes)
+        values = view.model_dump(exclude={"quotation_count"})
+        async with AsyncSession(app_engine) as session, session.begin():
+            session.add(PurchaseRequest(**values, status="submitted"))
+        return view
+
+    return insert
+
+
+@pytest.fixture
+def upload(
+    app_engine: AsyncEngine,
+    quotation_store: Path,
+    store_request: Callable[..., Awaitable[PurchaseRequestView]],
+) -> Callable[..., Awaitable[str]]:
+    """Attach a file to a request (a new one by default) and return the document id."""
+
+    async def add(content: bytes, supplier_id: int, request_id: UUID | None = None) -> str:
+        request_id = request_id or (await store_request()).id
+        file_hash = hashlib.sha256(content).hexdigest()
+        document = QuotationDocument(
+            id=uuid4(),
+            request_id=request_id,
+            supplier_id=supplier_id,
+            original_filename="q.pdf",
+            file_hash=file_hash,
+            storage_path=storage_path(request_id, file_hash),
+            size_bytes=len(content),
+            page_count=1,
+            uploaded_by=user_id("requester"),
+        )
+        identifier = str(document.id)
+        async with AsyncSession(app_engine) as session, session.begin():
+            session.add(document)
+        path = quotation_store / storage_path(request_id, file_hash)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(content)
+        return identifier
+
+    return add
+
+
+@pytest.fixture
+async def container(database: str, quotation_store: Path) -> AsyncIterator[Container]:
     services = build_container(get_settings())
     yield services
     await services.close()
@@ -145,12 +200,8 @@ def draft(**changes: Any) -> dict[str, Any]:
 
 
 @pytest.fixture
-async def api(
-    database: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> AsyncIterator[httpx.AsyncClient]:
+async def api(database: str, quotation_store: Path) -> AsyncIterator[httpx.AsyncClient]:
     """A client of the complete application, started through its lifespan."""
-    monkeypatch.setenv("QUOTATION_STORE_DIR", str(tmp_path / "quotations"))
-    get_settings.cache_clear()
     app = create_app()
     transport = httpx.ASGITransport(app=app)
     async with (
@@ -162,10 +213,12 @@ async def api(
 
 @pytest.fixture
 async def mcp_servers(
-    database: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, request: pytest.FixtureRequest
+    database: str,
+    quotation_store: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    request: pytest.FixtureRequest,
 ) -> AsyncIterator[Servers]:
     """The real MCP servers. An indirect parameter sets the portal's failing endpoints."""
-    monkeypatch.setenv("QUOTATION_STORE_DIR", str(tmp_path / "quotations"))
     async with running_servers(monkeypatch, getattr(request, "param", "")) as servers:
         yield servers
 
@@ -174,3 +227,9 @@ async def mcp_servers(
 async def persistence(database: str) -> AsyncIterator[Persistence]:
     async with open_persistence(get_settings()) as opened:
         yield opened
+
+
+def request_view(**changes: Any) -> PurchaseRequestView:
+    """A purchase request as the graph sees it."""
+    values = {**draft(), "id": uuid4(), "requester_id": user_id("requester"), "quotation_count": 4}
+    return PurchaseRequestView.model_validate({**values, **changes})
