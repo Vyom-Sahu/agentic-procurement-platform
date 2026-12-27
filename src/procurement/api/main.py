@@ -11,6 +11,7 @@ from procurement.api.middleware.audit import AuditMiddleware
 from procurement.api.middleware.body_limit import UploadBodyLimitMiddleware
 from procurement.api.routers import admin, auth, quotations, requests
 from procurement.config import Settings, get_settings
+from procurement.orchestration.persistence import open_persistence
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -23,9 +24,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             for engine in (container.app_engine, container.audit_engine):
                 async with engine.connect() as connection:
                     await connection.execute(text("SELECT 1"))
-            app.state.container = container
-            app.state.ready = True
-            yield
+            async with open_persistence(settings) as persistence:
+                app.state.container = container
+                app.state.persistence = persistence
+                app.state.ready = True
+                yield
         finally:
             app.state.ready = False
             await container.close()

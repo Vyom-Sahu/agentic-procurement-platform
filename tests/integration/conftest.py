@@ -74,6 +74,7 @@ def database() -> Iterator[str]:
         run_step("scripts/apply_erp_schema.py")
         run_step("scripts/apply_rag_schema.py")
         run_step("-m", "alembic", "upgrade", "head")
+        run_step("scripts/setup_persistence.py")
         run_step("scripts/seed_erp.py")
         run_step("scripts/seed_users.py")
         run_step("-m", "procurement.rag.ingest")

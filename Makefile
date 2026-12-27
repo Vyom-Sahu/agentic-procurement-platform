@@ -25,7 +25,7 @@ schema-rag:
 
 migrate: prewarm-models schema-erp schema-rag
 	uv run alembic upgrade head
-	@echo "pending: lands in todo 18"
+	uv run python scripts/setup_persistence.py
 
 seed-erp:
 	uv run python scripts/seed_erp.py
