@@ -100,3 +100,15 @@ async def test_erp_failure_leaves_the_other_sources(run_laptops: Any, mcp_server
     assert profile.data_gaps == ["performance", "recent_pos"]
     assert profile.delivery_estimate_days == 10
     assert state["comparison"].rows[0].performance_score == 0.5
+
+
+async def test_newest_note_is_never_crowded_out(run_laptops: Any, persistence: Persistence) -> None:
+    namespace = ns("supplier-notes", 2)
+    for number in range(4):
+        note = {"text": f"laptops for the new team, delivery {number}"}
+        await persistence.store.aput(namespace, f"similar-{number}", note)
+    await persistence.store.aput(namespace, "newest", {"text": "office moved"})
+    state = await run_laptops()
+    [profile] = [entry for entry in state["supplier_profiles"] if entry.supplier_id == 2]
+    assert len(profile.memory_notes) == 3
+    assert profile.memory_citations[0] == "memory:supplier-notes/2/newest"

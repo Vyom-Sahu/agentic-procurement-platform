@@ -130,13 +130,16 @@ async def _add_memory(
 ) -> None:
     namespace = ns("supplier-notes", supplier_id)
     try:
-        notes = await store.asearch(
+        # Without a query the store returns the newest note, which similar older ones may crowd out.
+        newest = await store.asearch(namespace, limit=1)
+        similar = await store.asearch(
             namespace, query=f"{request.category} {request.title}", limit=NOTES_PER_SUPPLIER
         )
     except (psycopg.Error, OSError) as error:
         found.gaps.append("memory")
         found.warnings.append(f"supplier:{supplier_id}:memory_unavailable:{type(error).__name__}")
         return
+    notes = list({note.key: note for note in (*newest, *similar)}.values())[:NOTES_PER_SUPPLIER]
     found.fields["memory_citations"] = [
         f"memory:{'/'.join((*note.namespace, note.key))}" for note in notes
     ]
