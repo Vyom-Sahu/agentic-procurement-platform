@@ -6,14 +6,18 @@ import os
 import subprocess
 import sys
 from collections.abc import AsyncIterator, Callable, Iterator
+from datetime import date, timedelta
 from pathlib import Path
+from typing import Any
 from uuid import NAMESPACE_DNS, UUID, uuid5
 
 import asyncpg
 import pytest
+from seed_erp import LAPTOP_SKU
 from seed_users import USERS
 from sqlalchemy.ext.asyncio import AsyncEngine
 
+from procurement.api.container import Container, build_container
 from procurement.auth.local import issue_token
 from procurement.config import Settings, get_settings
 from procurement.db.base import create_engine
@@ -106,3 +110,28 @@ def auth() -> Callable[..., dict[str, str]]:
 
 def user_id(name: str) -> UUID:
     return uuid5(NAMESPACE_DNS, f"{name}@local")
+
+
+@pytest.fixture
+async def container(
+    database: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> AsyncIterator[Container]:
+    monkeypatch.setenv("QUOTATION_STORE_DIR", str(tmp_path / "quotations"))
+    get_settings.cache_clear()
+    services = build_container(get_settings())
+    yield services
+    await services.close()
+
+
+def draft(**changes: Any) -> dict[str, Any]:
+    """A valid body for POST /requests."""
+    return {
+        "title": "Laptops for the new team",
+        "description": "Ten business laptops",
+        "category": "laptops",
+        "sku": LAPTOP_SKU,
+        "quantity": 10,
+        "needed_by": (date.today() + timedelta(days=60)).isoformat(),
+        "budget_inr": 1200000.5,
+        **changes,
+    }
