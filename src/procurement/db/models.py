@@ -10,6 +10,8 @@ from sqlalchemy import (
     DateTime,
     Enum,
     ForeignKey,
+    Index,
+    LargeBinary,
     Numeric,
     String,
     Text,
@@ -29,6 +31,7 @@ def _enum(name: str, *values: str) -> Enum:
 Money = Numeric(14, 2, asdecimal=False)
 RequestStatus = _enum("request_status", "draft", "submitted")
 RunStatus = _enum("run_status", "pending", "running", "awaiting_approval", "completed", "failed")
+ActorType = _enum("actor_type", "user", "agent", "mcp", "system")
 ApprovalStatus = _enum("approval_status", "open", "approved", "rejected")
 
 
@@ -129,3 +132,25 @@ class ProcurementDecisionRecord(Base):
     total_inr: Mapped[float] = mapped_column(Money)
     po_id: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class AuditLog(Base):
+    """Hash-chained audit record; canonical is the exact text that was hashed."""
+
+    __tablename__ = "audit_log"
+    __table_args__ = (
+        UniqueConstraint("chain_id", "chain_seq"),
+        Index(None, "chain_id", "resource", "event_type"),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    chain_id: Mapped[str] = mapped_column(Text)
+    chain_seq: Mapped[int] = mapped_column(BigInteger)
+    ts: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    actor_type: Mapped[str] = mapped_column(ActorType)
+    actor_id: Mapped[str] = mapped_column(Text)
+    event_type: Mapped[str] = mapped_column(Text)
+    resource: Mapped[str] = mapped_column(Text)
+    canonical: Mapped[str] = mapped_column(Text)
+    prev_hash: Mapped[bytes] = mapped_column(LargeBinary)
+    record_hash: Mapped[bytes] = mapped_column(LargeBinary)
