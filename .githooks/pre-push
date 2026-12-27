@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# The repository is public: block every push whose tracked or staged files contain a secret.
+set -uo pipefail
+cd "$(git rev-parse --show-toplevel)" || exit 1
+if ! bash scripts/check_secrets.sh; then
+  echo "pre-push: secret scan failed, push blocked" >&2
+  exit 1
+fi

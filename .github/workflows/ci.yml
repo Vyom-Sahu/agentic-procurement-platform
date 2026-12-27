@@ -1,0 +1,52 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Create .env from the documented local defaults
+        run: cp -n .env.example .env
+      - uses: astral-sh/setup-uv@v10.4.2
+      - name: Install dependencies
+        run: uv sync --locked
+      - uses: actions/cache@v6.1.0
+        with:
+          path: ~/.cache/fastembed
+          key: fastembed-BAAI-bge-small-en-v1.5
+      - name: Secret scan
+        run: bash scripts/check_secrets.sh
+      - name: Dependency audit
+        run: |
+          args=()
+          while read -r id _; do
+            case "$id" in ''|'#'*) continue ;; esac
+            args+=(--ignore-vuln "$id")
+          done < security/accepted-advisories.txt
+          uv run pip-audit "${args[@]}"
+      - name: Start postgres
+        run: if [ -f docker-compose.yml ]; then docker compose up -d --wait postgres; fi
+      - name: Prewarm embedding model
+        run: if [ -f src/procurement/embeddings/__init__.py ]; then make prewarm-models; fi
+      - name: Migrate
+        run: if [ -f alembic.ini ]; then make migrate; fi
+      - name: Seed
+        run: if [ -f scripts/seed_erp.py ]; then make seed; fi
+      - name: Lint
+        run: uv run ruff check .
+      - name: Types
+        run: uv run mypy src
+      - name: Tests
+        run: uv run pytest -m "not live"
+      - name: Stop postgres
+        if: always()
+        run: if [ -f docker-compose.yml ]; then docker compose down -v; fi
