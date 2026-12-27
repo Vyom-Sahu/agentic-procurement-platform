@@ -51,7 +51,8 @@ type:
 	uv run mypy src
 
 gen-api:
-	@echo "pending: lands in todo 30"
+	uv run python -m procurement.api.export_openapi > console/openapi.json
+	cd console && npx openapi-typescript openapi.json -o src/api/schema.d.ts
 
 env-file:
 	@test -f .env || cp .env.example .env

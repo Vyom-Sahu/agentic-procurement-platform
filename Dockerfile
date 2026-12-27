@@ -1,3 +1,10 @@
+FROM node:22-slim AS console
+WORKDIR /console
+COPY console/package.json console/package-lock.json ./
+RUN npm ci
+COPY console ./
+RUN npm run build
+
 FROM python:3.12-slim AS builder
 ENV UV_PROJECT_ENVIRONMENT=/opt/venv UV_PYTHON_DOWNLOADS=never UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy
 RUN pip install --no-cache-dir uv==0.12.13
@@ -15,6 +22,7 @@ RUN apt-get update \
     && mkdir -p /data/quotations /models/fastembed \
     && chown -R appuser:appuser /data/quotations /models/fastembed
 COPY --from=builder /opt/venv /opt/venv
+COPY --from=console /console/dist /app/console/dist
 ENV PATH=/opt/venv/bin:$PATH PYTHONUNBUFFERED=1
 WORKDIR /app
 USER appuser

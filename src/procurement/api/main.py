@@ -2,8 +2,10 @@
 
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 
 from procurement.adapters.erp_writer import LocalERPWriter
@@ -18,6 +20,9 @@ from procurement.orchestration.nodes.finalize import Finalizer
 from procurement.orchestration.persistence import Persistence, open_persistence
 from procurement.orchestration.recovery import reconcile_orphans
 from procurement.orchestration.runner import Runner
+
+# Relative to the working directory: the repository root, or /app in the image.
+CONSOLE_DIST = Path("console/dist")
 
 
 def build_run_engine(container: Container, persistence: Persistence) -> RunEngine:
@@ -76,4 +81,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             raise HTTPException(503, "starting")
         return {"ok": True}
 
+    # Last, because it answers every path that no route has claimed.
+    if CONSOLE_DIST.is_dir():
+        app.mount("/", StaticFiles(directory=CONSOLE_DIST, html=True), name="console")
     return app

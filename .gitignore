@@ -13,3 +13,4 @@ data/uploads/
 data/policies/
 data/history/
 evals/*.json
+console/openapi.json

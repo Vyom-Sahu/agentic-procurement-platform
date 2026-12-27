@@ -50,3 +50,25 @@ jobs:
       - name: Stop postgres
         if: always()
         run: if [ -f docker-compose.yml ]; then docker compose down -v; fi
+
+  console:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v10.4.2
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: console/package-lock.json
+      - name: Install dependencies
+        run: |
+          uv sync --locked
+          npm ci --prefix console
+      - name: Generated client is current
+        run: make gen-api && git diff --exit-code console/src/api/schema.d.ts
+      - name: Build
+        run: npm run build --prefix console
+      - name: Tests
+        run: npm test --prefix console
