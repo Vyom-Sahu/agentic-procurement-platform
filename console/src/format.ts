@@ -10,4 +10,6 @@ const dateTime = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeSty
 
 export const formatINR = (amount: number) => inr.format(amount);
 export const formatUSD = (amount: number) => usd.format(amount);
+export const formatDuration = (ms: number) =>
+  ms < 1000 ? `${Math.round(ms)} ms` : `${(ms / 1000).toFixed(1)} s`;
 export const formatDateTime = (iso: string) => dateTime.format(new Date(iso));
