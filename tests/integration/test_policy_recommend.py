@@ -1,5 +1,6 @@
 from collections.abc import Awaitable, Callable
 from typing import Any
+from uuid import UUID
 
 import asyncpg
 import pytest
@@ -9,14 +10,13 @@ from seed_erp import CHAIR_SKU
 from servers import Servers
 
 from procurement.config import get_settings
-from procurement.mcp_servers.documents.extraction import FIXTURES
 from procurement.orchestration.graph import build_graph
 from procurement.orchestration.nodes import policy_check as policy_module
 from procurement.orchestration.nodes.recommend import RecommendationDraft, compose, recommend
 from procurement.orchestration.persistence import Persistence
 from procurement.orchestration.state import ProcurementState
 from procurement.schemas.domain import InventoryStatus, PurchaseRequestView
-from samples import CHAIRS, LAPTOPS, sample
+from samples import CHAIRS, LAPTOPS, changed_extraction, sample
 
 Upload = Callable[..., Awaitable[str]]
 StoreRequest = Callable[..., Awaitable[PurchaseRequestView]]
@@ -25,7 +25,11 @@ CHAIR_REQUEST = {"category": "office-chairs", "sku": CHAIR_SKU, "quantity": 20}
 
 @pytest.fixture
 def run(
-    mcp_servers: Servers, persistence: Persistence, upload: Upload, store_request: StoreRequest
+    mcp_servers: Servers,
+    persistence: Persistence,
+    upload: Upload,
+    store_request: StoreRequest,
+    pending_run: Callable[..., Awaitable[UUID]],
 ) -> Callable[..., Awaitable[ProcurementState]]:
     async def invoke(
         entries: list[dict[str, Any]], scenario: str = "demo", **changes: Any
@@ -34,7 +38,8 @@ def run(
         for entry in entries:
             await upload(sample(entry), entry["supplier_id"], request.id)
         graph = build_graph(persistence.checkpointer, persistence.store)
-        state = await graph.ainvoke(start_state(request), run_config(scenario))
+        config = run_config(scenario, await pending_run(request))
+        state = await graph.ainvoke(start_state(request), config)
         return state  # type: ignore[return-value]
 
     return invoke
@@ -147,22 +152,8 @@ async def test_no_policy_documents(run: Any, monkeypatch: pytest.MonkeyPatch) ->
 
 
 async def test_only_foreign_currency_quotations_end_in_a_refusal(run: Any, database: str) -> None:
-    entry = LAPTOPS[0]
-    extracted = (FIXTURES / f"{entry['sha256']}.json").read_text(encoding="utf-8")
-    connection = await asyncpg.connect(superuser_dsn(database))
-    try:
-        await connection.execute(
-            "INSERT INTO erp.quotation_extracts "
-            "(file_hash, extractor, extracted, input_tokens, output_tokens) "
-            "VALUES ($1, 'fake', $2::jsonb || '{\"currency\": \"EUR\"}', 0, 0) "
-            "ON CONFLICT (file_hash, extractor) DO UPDATE SET extracted = excluded.extracted",
-            entry["sha256"],
-            extracted,
-        )
-        state = await run([entry])
-    finally:
-        await connection.execute("DELETE FROM erp.quotation_extracts")
-        await connection.close()
+    async with changed_extraction(database, LAPTOPS[0], currency="EUR"):
+        state = await run(LAPTOPS[:1])
     assert state["failure"].reason == "policy_check:no_quotes"
     assert "recommendation" not in state
     assert state["run_warnings"][0].endswith(":excluded:currency_not_inr")

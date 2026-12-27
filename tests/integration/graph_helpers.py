@@ -1,7 +1,7 @@
 """Inputs for running the graph directly, without the runner."""
 
 from typing import Any
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 from conftest import request_view
 from langchain_core.runnables import RunnableConfig
@@ -22,9 +22,9 @@ def start_state(request: PurchaseRequestView | None = None) -> ProcurementState:
     }
 
 
-def run_config(scenario: str = "demo", **extra: Any) -> RunnableConfig:
+def run_config(scenario: str = "demo", run_id: UUID | None = None, **extra: Any) -> RunnableConfig:
     config: RunnableConfig = {
-        "configurable": {"thread_id": str(uuid4())},
+        "configurable": {"thread_id": str(run_id or uuid4())},
         "metadata": {"fake_scenario": scenario},
     }
     return {**config, **extra}  # type: ignore[typeddict-item]

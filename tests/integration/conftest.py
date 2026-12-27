@@ -228,6 +228,8 @@ async def mcp_servers(
 
 @pytest.fixture
 async def persistence(database: str) -> AsyncIterator[Persistence]:
+    """Checkpointer and store, with no notes from the runs of other tests."""
+    await _admin(database, "DELETE FROM langgraph.store")
     async with open_persistence(get_settings()) as opened:
         yield opened
 

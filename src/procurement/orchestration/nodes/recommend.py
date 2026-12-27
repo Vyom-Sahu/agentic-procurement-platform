@@ -37,7 +37,7 @@ class RecommendationDraft(BaseModel):
 
 async def recommend(
     state: ProcurementState, config: RunnableConfig
-) -> Command[Literal["error_handler", "__end__"]]:
+) -> Command[Literal["approval_gate", "error_handler"]]:
     comparison = state.get("comparison")
     if not state.get("quotes") or comparison is None or not comparison.rows:
         error = NodeError(node="recommend", error_type="no_quotes")
@@ -47,7 +47,7 @@ async def recommend(
         HumanMessage(content=_context(state)),
     ]
     draft = await structured("reasoning", RecommendationDraft)(messages, config)
-    return Command(goto="__end__", update={"recommendation": compose(draft, state)})
+    return Command(goto="approval_gate", update={"recommendation": compose(draft, state)})
 
 
 def _context(state: ProcurementState) -> str:
