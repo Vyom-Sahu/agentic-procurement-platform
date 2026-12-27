@@ -5,10 +5,10 @@ SHELL := /bin/bash
 	test lint type gen-api demo-smoke demo demo-live extraction-report pitch-metrics
 
 up:
-	@echo "pending: lands in todo 2"
+	docker compose up -d --wait
 
 down:
-	@echo "pending: lands in todo 2"
+	docker compose down
 
 prewarm-models:
 	@echo "pending: lands in todo 3"

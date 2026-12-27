@@ -1,0 +1,163 @@
+name: ${COMPOSE_PROJECT_NAME:-apx}
+
+x-app: &app
+  build:
+    context: .
+  image: ${COMPOSE_PROJECT_NAME:-apx}-app
+  # Rebuild on every "up", so a running stack never serves stale code (cached layers make it cheap).
+  pull_policy: build
+  networks: [internal]
+  restart: unless-stopped
+
+x-healthcheck: &healthcheck
+  interval: 2s
+  timeout: 5s
+  retries: 30
+  start_period: 20s
+
+x-postgres-env: &postgres-env
+  POSTGRES_HOST: postgres
+  POSTGRES_PORT: ${POSTGRES_INTERNAL_PORT:-5432}
+  POSTGRES_DB: ${POSTGRES_DB:-procurement}
+  AUDIT_WRITER_USER: ${AUDIT_WRITER_USER:-audit_writer}
+  AUDIT_WRITER_PASSWORD: ${AUDIT_WRITER_PASSWORD:-audit-writer-local-pw}
+
+x-model-env: &model-env
+  LLM_PROVIDER: ${LLM_PROVIDER:-fake}
+  MODEL_REASONING: ${MODEL_REASONING:-claude-sonnet-5-6}
+  MODEL_FAST: ${MODEL_FAST:-claude-haiku-5-5}
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres-local-pw}
+      POSTGRES_DB: ${POSTGRES_DB:-procurement}
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    networks: [internal]
+    restart: unless-stopped
+    # The entrypoint's init server listens on the unix socket only, so a TCP probe
+    # cannot pass before db/init has finished.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -p 5432 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  api:
+    <<: *app
+    # Single process by design: the run engine and its queue live in this process.
+    command: ["uvicorn", "procurement.api.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000", "--workers", "1"]
+    environment:
+      <<: [*postgres-env, *model-env]
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      APP_RW_USER: ${APP_RW_USER:-app_rw}
+      APP_RW_PASSWORD: ${APP_RW_PASSWORD:-app-rw-local-pw}
+      JWT_SECRET: ${JWT_SECRET:-local-demo-jwt-signing-value-0123456789abcdef}
+      MCP_ERP_URL: http://mcp-erp-sql:8101/mcp
+      MCP_ERP_TOKEN: ${MCP_ERP_TOKEN:-erp-sql-local-token}
+      MCP_DOCS_URL: http://mcp-documents:8102/mcp
+      MCP_DOCS_TOKEN: ${MCP_DOCS_TOKEN:-documents-local-token}
+      MCP_SUPPLIER_URL: http://mcp-supplier:8103/mcp
+      MCP_SUPPLIER_TOKEN: ${MCP_SUPPLIER_TOKEN:-supplier-api-local-token}
+      MODEL_PRICES_USD_PER_MTOK: ${MODEL_PRICES_USD_PER_MTOK:-}
+      USD_INR_RATE: ${USD_INR_RATE:-}
+      APPROVAL_THRESHOLD_INR: ${APPROVAL_THRESHOLD_INR:-500000}
+      MAX_CONCURRENT_RUNS: ${MAX_CONCURRENT_RUNS:-8}
+      QUOTATION_STORE_DIR: /data/quotations
+      FASTEMBED_CACHE: /models/fastembed
+    ports:
+      - "${APP_PORT:-8000}:8000"
+    volumes:
+      - quotations:/data/quotations
+      - fastembed-cache:/models/fastembed
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/health"]
+
+  supplier-portal:
+    <<: *app
+    command: ["uvicorn", "procurement.enterprise.supplier_portal.app:app", "--host", "0.0.0.0", "--port", "8010"]
+    environment:
+      PORTAL_FAIL_ENDPOINTS: ${PORTAL_FAIL_ENDPOINTS:-}
+    ports:
+      - "${PORTAL_PORT:-8010}:8010"
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8010/health"]
+
+  mcp-erp-sql:
+    <<: *app
+    command: ["python", "-m", "procurement.mcp_servers.erp_sql.server"]
+    environment:
+      <<: *postgres-env
+      ERP_READONLY_USER: ${ERP_READONLY_USER:-erp_readonly}
+      ERP_READONLY_PASSWORD: ${ERP_READONLY_PASSWORD:-erp-readonly-local-pw}
+      MCP_ERP_TOKEN: ${MCP_ERP_TOKEN:-erp-sql-local-token}
+      MCP_PORT: "8101"
+      FASTEMBED_CACHE: /models/fastembed
+    volumes:
+      - fastembed-cache:/models/fastembed
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8101/health"]
+
+  mcp-documents:
+    <<: *app
+    command: ["python", "-m", "procurement.mcp_servers.documents.server"]
+    environment:
+      <<: [*postgres-env, *model-env]
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      DOCS_WRITER_USER: ${DOCS_WRITER_USER:-docs_writer}
+      DOCS_WRITER_PASSWORD: ${DOCS_WRITER_PASSWORD:-docs-writer-local-pw}
+      MCP_DOCS_TOKEN: ${MCP_DOCS_TOKEN:-documents-local-token}
+      MCP_PORT: "8102"
+      QUOTATION_STORE_DIR: /data/quotations
+      FASTEMBED_CACHE: /models/fastembed
+    volumes:
+      - quotations:/data/quotations:ro
+      - fastembed-cache:/models/fastembed
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8102/health"]
+
+  mcp-supplier:
+    <<: *app
+    command: ["python", "-m", "procurement.mcp_servers.supplier_api.server"]
+    environment:
+      <<: *postgres-env
+      MCP_SUPPLIER_TOKEN: ${MCP_SUPPLIER_TOKEN:-supplier-api-local-token}
+      MCP_PORT: "8103"
+      PORTAL_BASE_URL: http://supplier-portal:8010
+      FASTEMBED_CACHE: /models/fastembed
+    volumes:
+      - fastembed-cache:/models/fastembed
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8103/health"]
+
+networks:
+  internal:
+
+volumes:
+  pgdata:
+  quotations:
+  fastembed-cache:
