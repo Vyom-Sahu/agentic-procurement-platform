@@ -74,8 +74,9 @@ demo: prewarm-models
 demo-live: prewarm-models
 	@echo "pending: lands in todo 34"
 
+# Calls the live model, which costs money.
 extraction-report:
-	@echo "pending: lands in todo 33"
+	uv run python scripts/extraction_accuracy.py
 
 pitch-metrics:
 	@echo "pending: lands in todo 35"
