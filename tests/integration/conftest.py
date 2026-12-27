@@ -31,7 +31,7 @@ from procurement.db.models import PurchaseRequest, QuotationDocument, Run
 from procurement.ids import uuid7
 from procurement.orchestration.persistence import Persistence, open_persistence
 from procurement.quotations.storage import storage_path
-from procurement.schemas.domain import PurchaseRequestView
+from procurement.schemas.domain import ApprovalDecision, PurchaseRequestView
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -188,6 +188,20 @@ async def container(database: str, quotation_store: Path) -> AsyncIterator[Conta
     await services.close()
 
 
+class RecordingEngine:
+    """Stands in for the run engine and remembers what it was asked to start."""
+
+    def __init__(self) -> None:
+        self.executed: list[UUID] = []
+        self.resumed: list[tuple[UUID, ApprovalDecision]] = []
+
+    def dispatch_execute(self, run_id: UUID) -> None:
+        self.executed.append(run_id)
+
+    def dispatch_resume(self, run_id: UUID, decision: ApprovalDecision) -> None:
+        self.resumed.append((run_id, decision))
+
+
 def draft(**changes: Any) -> dict[str, Any]:
     """A valid body for POST /requests."""
     return {
@@ -203,7 +217,7 @@ def draft(**changes: Any) -> dict[str, Any]:
 
 
 @pytest.fixture
-async def api(database: str, quotation_store: Path) -> AsyncIterator[httpx.AsyncClient]:
+async def api(quotation_store: Path, no_unfinished_runs: None) -> AsyncIterator[httpx.AsyncClient]:
     """A client of the complete application, started through its lifespan."""
     app = create_app()
     transport = httpx.ASGITransport(app=app)

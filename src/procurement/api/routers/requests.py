@@ -1,7 +1,7 @@
 """Purchase requests: create, list, read and submit.
 
-Submitting only records a pending run. The run engine executes it, and startup recovery picks up
-pending runs that were left behind.
+Submitting records a pending run and hands it to the run engine. Startup recovery picks up pending
+runs that were left behind.
 """
 
 from datetime import date, datetime
@@ -14,7 +14,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from procurement.api.access import owned_request, visible_request
-from procurement.api.deps import ContainerDep, SessionDep, require_scopes
+from procurement.api.deps import ContainerDep, RunEngineDep, SessionDep, require_scopes
 from procurement.audit.service import AuditEvent
 from procurement.auth.protocol import Principal
 from procurement.db.erp import product_category
@@ -118,7 +118,11 @@ async def get_request(request_id: UUID, principal: Reader, session: SessionDep) 
 
 @router.post("/{request_id}/submit", status_code=202)
 async def submit_request(
-    request_id: UUID, principal: Writer, session: SessionDep, container: ContainerDep
+    request_id: UUID,
+    principal: Writer,
+    session: SessionDep,
+    container: ContainerDep,
+    engine: RunEngineDep,
 ) -> SubmitResponse:
     request = await owned_request(session, principal, request_id, lock=True)
     if request.status != "draft":
@@ -129,6 +133,7 @@ async def submit_request(
     run = Run(id=uuid7(), request_id=request_id, status="pending")
     session.add(run)
     await session.commit()
+    engine.dispatch_execute(run.id)
     await container.audit.append(
         "api",
         AuditEvent(

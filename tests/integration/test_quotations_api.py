@@ -7,7 +7,7 @@ from uuid import uuid4
 
 import httpx
 import pytest
-from conftest import draft
+from conftest import RecordingEngine, draft
 from fastapi import FastAPI
 from reportlab.pdfgen.canvas import Canvas
 from sqlalchemy import select
@@ -41,6 +41,7 @@ async def client(container: Container) -> AsyncIterator[httpx.AsyncClient]:
     for router in (requests.router, quotations.router, quotations.suppliers_router):
         app.include_router(router)
     app.state.container = container
+    app.state.run_engine = RecordingEngine()
     app.add_middleware(
         UploadBodyLimitMiddleware,
         max_bytes=settings.upload_max_bytes + settings.upload_body_slack_bytes,

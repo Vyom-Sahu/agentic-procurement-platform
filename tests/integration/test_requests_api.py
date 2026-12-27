@@ -5,7 +5,7 @@ from uuid import UUID, uuid4
 
 import httpx
 import pytest
-from conftest import draft, user_id
+from conftest import RecordingEngine, draft, user_id
 from fastapi import FastAPI
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -18,10 +18,16 @@ Auth = Callable[[str], dict[str, str]]
 
 
 @pytest.fixture
-async def client(container: Container) -> AsyncIterator[httpx.AsyncClient]:
+def engine() -> RecordingEngine:
+    return RecordingEngine()
+
+
+@pytest.fixture
+async def client(container: Container, engine: RecordingEngine) -> AsyncIterator[httpx.AsyncClient]:
     app = FastAPI()
     app.include_router(requests_router.router)
     app.state.container = container
+    app.state.run_engine = engine
     transport = httpx.ASGITransport(app=app)
     async with httpx.AsyncClient(transport=transport, base_url="http://test") as http:
         yield http
@@ -51,7 +57,7 @@ async def attach(container: Container, request_id: str) -> None:
 
 
 async def test_create_attach_submit(
-    client: httpx.AsyncClient, container: Container, auth: Auth
+    client: httpx.AsyncClient, container: Container, engine: RecordingEngine, auth: Auth
 ) -> None:
     headers = auth("requester")
     request_id = await create(client, headers)
@@ -68,6 +74,7 @@ async def test_create_attach_submit(
     run_id = UUID(accepted.json()["run_id"])
     assert run_id.version == 7
     assert (await client.post(submit, headers=headers)).status_code == 409
+    assert engine.executed == [run_id]
 
     async with AsyncSession(container.app_engine) as session:
         run = await session.get_one(Run, run_id)

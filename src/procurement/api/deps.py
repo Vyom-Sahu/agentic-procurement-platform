@@ -8,6 +8,7 @@ from fastapi.security import OAuth2PasswordBearer, SecurityScopes
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from procurement.api.container import Container, get_container
+from procurement.api.run_engine import RunEngine
 from procurement.auth.protocol import ROLE_SCOPES, InvalidToken, Principal
 
 oauth2_scheme = OAuth2PasswordBearer(
@@ -16,6 +17,14 @@ oauth2_scheme = OAuth2PasswordBearer(
 )
 
 ContainerDep = Annotated[Container, Depends(get_container)]
+
+
+def get_run_engine(request: Request) -> RunEngine:
+    engine: RunEngine = request.app.state.run_engine
+    return engine
+
+
+RunEngineDep = Annotated[RunEngine, Depends(get_run_engine)]
 
 
 async def get_session(container: ContainerDep) -> AsyncIterator[AsyncSession]:

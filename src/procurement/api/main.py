@@ -6,12 +6,27 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException, Request
 from sqlalchemy import text
 
-from procurement.api.container import build_container
+from procurement.adapters.erp_writer import LocalERPWriter
+from procurement.api.container import Container, build_container
 from procurement.api.middleware.audit import AuditMiddleware
 from procurement.api.middleware.body_limit import UploadBodyLimitMiddleware
-from procurement.api.routers import admin, auth, quotations, requests
+from procurement.api.routers import admin, auth, quotations, requests, runs
+from procurement.api.run_engine import RunEngine
 from procurement.config import Settings, get_settings
-from procurement.orchestration.persistence import open_persistence
+from procurement.orchestration.graph import build_graph
+from procurement.orchestration.nodes.finalize import Finalizer
+from procurement.orchestration.persistence import Persistence, open_persistence
+from procurement.orchestration.recovery import reconcile_orphans
+from procurement.orchestration.runner import Runner
+
+
+def build_run_engine(container: Container, persistence: Persistence) -> RunEngine:
+    writer = LocalERPWriter(container.app_engine)
+    finalizer = Finalizer(container.app_engine, container.audit, writer)
+    graph = build_graph(persistence.checkpointer, persistence.store, finalizer)
+    return RunEngine(
+        Runner(container.settings, container.app_engine, container.audit, lambda: graph)
+    )
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -21,14 +36,19 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         container = build_container(settings)
         try:
-            for engine in (container.app_engine, container.audit_engine):
-                async with engine.connect() as connection:
+            for database in (container.app_engine, container.audit_engine):
+                async with database.connect() as connection:
                     await connection.execute(text("SELECT 1"))
             async with open_persistence(settings) as persistence:
+                engine = build_run_engine(container, persistence)
                 app.state.container = container
-                app.state.persistence = persistence
-                app.state.ready = True
-                yield
+                app.state.run_engine = engine
+                try:
+                    await reconcile_orphans(container.app_engine, engine)
+                    app.state.ready = True
+                    yield
+                finally:
+                    await engine.close()
         finally:
             app.state.ready = False
             await container.close()
@@ -46,6 +66,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(requests.router)
     app.include_router(quotations.router)
     app.include_router(quotations.suppliers_router)
+    app.include_router(runs.router)
     app.include_router(admin.router)
 
     @app.get("/health", tags=["health"])
