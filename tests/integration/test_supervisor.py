@@ -49,7 +49,11 @@ def fixed_workers(monkeypatch: pytest.MonkeyPatch) -> None:
         result = AgentResult(task_id=task.task_id, agent=task.agent, ok=True)
         return {"task_results": {task.task_id: result}}
 
+    def last_node(state: ProcurementState) -> dict[str, Any]:
+        return {}
+
     monkeypatch.setattr(graph_module, "WORKERS", dict.fromkeys(graph_module.WORKERS, worker))
+    monkeypatch.setattr(graph_module, "policy_check", last_node)
 
 
 @pytest.fixture

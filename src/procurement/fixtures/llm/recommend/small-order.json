@@ -1,0 +1,22 @@
+{
+  "responses": [
+    {
+      "structured": {
+        "chosen_supplier_id": 6,
+        "alternatives": [
+          5,
+          7,
+          8
+        ],
+        "rationale": "Ergovana Furniture has the best overall score. It combines a mid-range price with delivery in fifteen days and a good on-time record. Aasanika Seating is the preferred supplier but costs more.",
+        "risks": [
+          "The preferred supplier was not chosen."
+        ],
+        "citations": [
+          "policy:preferred-suppliers#1"
+        ],
+        "confidence": 0.84
+      }
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "responses": [
+    {
+      "structured": {
+        "findings": [
+          {
+            "code": "preferred_supplier",
+            "text": "Aasanika Seating Pvt. Ltd. is the preferred supplier for office chairs; preference decides only between offers that are close in price.",
+            "citation_id": "policy:preferred-suppliers#1"
+          }
+        ]
+      }
+    }
+  ]
+}

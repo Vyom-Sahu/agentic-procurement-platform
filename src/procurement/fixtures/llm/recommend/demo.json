@@ -1,0 +1,23 @@
+{
+  "responses": [
+    {
+      "structured": {
+        "chosen_supplier_id": 1,
+        "alternatives": [
+          2,
+          3,
+          4
+        ],
+        "rationale": "Zentavo Compute has the best overall score. Its price is close to the cheaper offers, it quotes the shortest delivery time, and it has the best delivery and quality record. It is also the preferred supplier for laptops. The order total is above the approval threshold, so an approver has to decide.",
+        "risks": [
+          "The chosen quotation is not the cheapest one."
+        ],
+        "citations": [
+          "policy:approval-thresholds#1",
+          "policy:preferred-suppliers#1"
+        ],
+        "confidence": 0.88
+      }
+    }
+  ]
+}

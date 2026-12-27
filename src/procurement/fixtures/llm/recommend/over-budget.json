@@ -1,0 +1,22 @@
+{
+  "responses": [
+    {
+      "structured": {
+        "chosen_supplier_id": 6,
+        "alternatives": [
+          7,
+          5,
+          8
+        ],
+        "rationale": "Every quotation is above the budget. Ergovana Furniture has the best overall score: a mid-range price, delivery in fifteen days and a good on-time record. The cheapest offer comes from a supplier with frequent late deliveries.",
+        "risks": [
+          "The order exceeds its budget."
+        ],
+        "citations": [
+          "policy:preferred-suppliers#1"
+        ],
+        "confidence": 0.74
+      }
+    }
+  ]
+}

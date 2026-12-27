@@ -1,0 +1,20 @@
+{
+  "responses": [
+    {
+      "structured": {
+        "findings": [
+          {
+            "code": "approval_threshold",
+            "text": "Orders of INR 5,00,000.00 or more need approval by an authorised approver before they are issued.",
+            "citation_id": "policy:approval-thresholds#1"
+          },
+          {
+            "code": "preferred_supplier",
+            "text": "Zentavo Compute Pvt. Ltd. is the preferred supplier for laptops.",
+            "citation_id": "policy:preferred-suppliers#1"
+          }
+        ]
+      }
+    }
+  ]
+}
