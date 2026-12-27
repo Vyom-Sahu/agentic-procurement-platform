@@ -1,0 +1,26 @@
+{
+  "responses": [
+    {
+      "structured": {
+        "rows": [
+          {
+            "supplier_id": 5,
+            "rationale": "The highest total of the four. Quotes the shortest delivery time. Has the best on-time record and the fewest defects."
+          },
+          {
+            "supplier_id": 6,
+            "rationale": "A mid-range total. Quotes delivery in fifteen days. Delivers on time in about nine of ten orders."
+          },
+          {
+            "supplier_id": 7,
+            "rationale": "Slightly cheaper than Ergovana Furniture. Quotes delivery in twenty days. Its record is acceptable."
+          },
+          {
+            "supplier_id": 8,
+            "rationale": "The lowest total. Quotes the longest delivery time. Has frequent late deliveries and the highest defect rate."
+          }
+        ]
+      }
+    }
+  ]
+}

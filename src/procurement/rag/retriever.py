@@ -2,13 +2,19 @@
 
 import asyncio
 from collections.abc import Sequence
+from functools import lru_cache
 from typing import Literal
 
 from langchain_core.embeddings import Embeddings
 from pydantic import BaseModel
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
-from sqlalchemy.ext.asyncio import AsyncEngine
+from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
+from sqlalchemy.pool import NullPool
+
+from procurement.config import get_settings
+from procurement.db.base import asyncpg_url
+from procurement.embeddings import get_embeddings
 
 DocType = Literal["policy", "history"]
 
@@ -89,3 +95,10 @@ class HybridRetriever:
         except (SQLAlchemyError, OSError) as error:
             raise RetrievalError(f"document search failed: {type(error).__name__}") from error
         return [RetrievedChunk.model_validate(dict(row)) for row in rows]
+
+
+@lru_cache(maxsize=1)
+def get_retriever() -> HybridRetriever:
+    """The retriever of the graph nodes. It opens a connection per search and holds none."""
+    url = asyncpg_url(get_settings().dsn("app"))
+    return HybridRetriever(create_async_engine(url, poolclass=NullPool), get_embeddings())

@@ -1,0 +1,26 @@
+{
+  "responses": [
+    {
+      "structured": {
+        "rows": [
+          {
+            "supplier_id": 1,
+            "rationale": "The highest total of the four, but close to the others. Quotes the shortest delivery time. Has the best on-time record and the fewest defects."
+          },
+          {
+            "supplier_id": 2,
+            "rationale": "Slightly cheaper than Zentavo Compute. Quotes delivery in two weeks. Delivers on time in about nine of ten orders."
+          },
+          {
+            "supplier_id": 3,
+            "rationale": "A mid-range total. Quotes delivery in eighteen days. Its record is acceptable but below the first two suppliers."
+          },
+          {
+            "supplier_id": 4,
+            "rationale": "The lowest total. Quotes the longest delivery time. Has frequent late deliveries and the highest defect rate."
+          }
+        ]
+      }
+    }
+  ]
+}

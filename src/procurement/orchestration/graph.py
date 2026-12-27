@@ -11,8 +11,9 @@ from langgraph.types import RetryPolicy, default_retry_on  # type: ignore[attr-d
 
 from procurement.orchestration.nodes.supervisor import PlanningError, intake, planner, router
 from procurement.orchestration.nodes.workers.extraction import extraction
-from procurement.orchestration.nodes.workers.fixed import pricing, supplier_intel
 from procurement.orchestration.nodes.workers.inventory import inventory
+from procurement.orchestration.nodes.workers.pricing import pricing
+from procurement.orchestration.nodes.workers.supplier_intel import supplier_intel
 from procurement.orchestration.state import ProcurementState, WorkerTaskState
 from procurement.schemas.planning import NodeError
 
