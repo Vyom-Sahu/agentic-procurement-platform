@@ -3,8 +3,7 @@ import json
 import logging
 import shutil
 from collections import Counter
-from collections.abc import AsyncIterator, Awaitable, Callable
-from contextlib import asynccontextmanager
+from collections.abc import Awaitable, Callable
 from pathlib import Path
 from typing import Any
 from uuid import UUID
@@ -13,18 +12,16 @@ import pytest
 from langchain_core.callbacks import AsyncCallbackHandler, BaseCallbackHandler
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.graph import END, START, StateGraph
-from pause_graph import PauseState, build_pause_graph
+from pause_graph import PauseState
+from runner_harness import Harness
 from servers import Servers
 from sqlalchemy import func, select, text, update
-from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
+from sqlalchemy.ext.asyncio import AsyncSession
 
-from procurement.audit.service import AuditService
 from procurement.config import get_settings
-from procurement.db.models import Approval, AuditLog, Run
+from procurement.db.models import AuditLog, Run
 from procurement.llm import fake
-from procurement.orchestration.graph import build_graph
-from procurement.orchestration.persistence import Persistence
-from procurement.orchestration.runner import AnyGraph, NoopObserver, RunBusy, Runner
+from procurement.orchestration.runner import AnyGraph, NoopObserver, RunBusy
 from procurement.schemas.domain import ApprovalDecision, PurchaseRequestView
 from samples import LAPTOPS, sample, unknown_pdf
 
@@ -32,54 +29,6 @@ PendingRun = Callable[..., Awaitable[UUID]]
 Upload = Callable[..., Awaitable[str]]
 StoreRequest = Callable[..., Awaitable[PurchaseRequestView]]
 APPROVE = ApprovalDecision(decision="approve")
-LOCKS = text(
-    "SELECT count(*) FROM pg_locks WHERE locktype = 'advisory' AND classid = 2 "
-    "AND objid = CAST(hashtext(:run_id) AS oid) AND granted"
-)
-
-
-class Harness:
-    """Builds runners over one database and reads what they store."""
-
-    def __init__(self, engine: AsyncEngine, audit: AuditService, persistence: Persistence) -> None:
-        self.engine, self.audit, self.persistence = engine, audit, persistence
-
-    @asynccontextmanager
-    async def runner(
-        self, graph: AnyGraph | None = None, observer: NoopObserver | None = None
-    ) -> AsyncIterator[Runner]:
-        async def observe(run_id: UUID) -> NoopObserver:
-            return observer or NoopObserver()
-
-        chosen = graph or build_pause_graph(self.persistence.checkpointer)
-        runner = Runner(get_settings(), self.engine, self.audit, lambda: chosen, observe)
-        try:
-            yield runner
-        finally:
-            await runner.close()
-
-    async def run(self, run_id: UUID) -> Run:
-        async with AsyncSession(self.engine) as session:
-            return await session.get_one(Run, run_id)
-
-    async def wait_for(self, run_id: UUID, status: str) -> None:
-        async with asyncio.timeout(10):
-            while (await self.run(run_id)).status != status:
-                await asyncio.sleep(0.01)
-
-    async def approvals(self, run_id: UUID) -> list[Approval]:
-        async with AsyncSession(self.engine) as session:
-            query = select(Approval).where(Approval.run_id == run_id)
-            return list(await session.scalars(query))
-
-    async def locks(self, run_id: UUID) -> int:
-        async with self.engine.connect() as connection:
-            return await connection.scalar(LOCKS, {"run_id": str(run_id)}) or 0
-
-
-@pytest.fixture
-def harness(app_engine: AsyncEngine, audit: AuditService, persistence: Persistence) -> Harness:
-    return Harness(app_engine, audit, persistence)
 
 
 class Gate:
@@ -265,7 +214,7 @@ async def test_documents_server_down_fails_the_run(
 ) -> None:
     await mcp_servers.stop("documents")
     run_id = await pending_run()
-    graph = build_graph(harness.persistence.checkpointer, harness.persistence.store)
+    graph = harness.real_graph()
     async with harness.runner(graph) as runner:
         await runner.execute_run(run_id)
     run = await harness.run(run_id)
@@ -282,7 +231,7 @@ async def test_unreadable_quotations_fail_the_run(
     request = await store_request()
     await upload(unknown_pdf(), 1, request.id)
     run_id = await pending_run(request)
-    graph = build_graph(harness.persistence.checkpointer, harness.persistence.store)
+    graph = harness.real_graph()
     async with harness.runner(graph) as runner:
         await runner.execute_run(run_id)
     run = await harness.run(run_id)
@@ -324,7 +273,7 @@ async def test_erp_outage_and_model_fallback_do_not_fail_the_run(
     request = await store_request()
     await upload(sample(LAPTOPS[0]), 1, request.id)
     run_id = await pending_run(request)
-    graph = build_graph(harness.persistence.checkpointer, harness.persistence.store)
+    graph = harness.real_graph()
     async with harness.runner(graph, Observer()) as runner:
         await runner.execute_run(run_id)
         assert (await harness.run(run_id)).status in ("completed", "awaiting_approval")

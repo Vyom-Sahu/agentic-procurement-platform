@@ -15,6 +15,7 @@ from uuid import NAMESPACE_DNS, UUID, uuid4, uuid5
 import asyncpg
 import httpx
 import pytest
+from runner_harness import Harness
 from seed_erp import LAPTOP_SKU
 from seed_users import USERS
 from servers import Servers, running_servers
@@ -259,3 +260,8 @@ def pending_run(
         return run_id
 
     return insert
+
+
+@pytest.fixture
+def harness(app_engine: AsyncEngine, audit: AuditService, persistence: Persistence) -> Harness:
+    return Harness(app_engine, audit, persistence)

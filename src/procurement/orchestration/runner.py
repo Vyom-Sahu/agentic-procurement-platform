@@ -25,6 +25,7 @@ from procurement.audit.service import AuditEvent, AuditService
 from procurement.config import Settings
 from procurement.db.base import create_engine
 from procurement.db.models import Approval, PurchaseRequest, QuotationDocument, Run
+from procurement.orchestration.events import RunEventObserver
 from procurement.orchestration.state import ProcurementState
 from procurement.schemas.domain import ApprovalDecision, PurchaseRequestView
 
@@ -75,10 +76,6 @@ class NoopObserver:
         return None
 
 
-async def noop_observer(run_id: UUID) -> RunObserver:
-    return NoopObserver()
-
-
 class Runner:
     def __init__(
         self,
@@ -86,13 +83,13 @@ class Runner:
         engine: AsyncEngine,
         audit: AuditService,
         graph_factory: Callable[[], AnyGraph],
-        observer_factory: Callable[[UUID], Awaitable[RunObserver]] = noop_observer,
+        observer_factory: Callable[[UUID], Awaitable[RunObserver]] | None = None,
     ) -> None:
         self._settings = settings
         self._engine = engine
         self._audit = audit
         self._graph_factory = graph_factory
-        self._observer_factory = observer_factory
+        self._observer_factory = observer_factory or self._record_events
         self._slots = asyncio.Semaphore(settings.max_concurrent_runs)
         self._lock_engine = create_engine(
             "app", settings, pool_size=settings.max_concurrent_runs, max_overflow=0
@@ -100,6 +97,9 @@ class Runner:
 
     async def close(self) -> None:
         await self._lock_engine.dispose()
+
+    async def _record_events(self, run_id: UUID) -> RunObserver:
+        return await RunEventObserver.open(self._engine, run_id)
 
     async def execute_run(self, run_id: UUID) -> None:
         """Run a pending run until it ends or waits for an approval."""
