@@ -9,6 +9,7 @@ from langgraph.graph.state import CompiledStateGraph
 from langgraph.store.base import BaseStore
 from langgraph.types import RetryPolicy, default_retry_on  # type: ignore[attr-defined]
 
+from procurement.orchestration.nodes.error_handler import error_handler
 from procurement.orchestration.nodes.policy_check import policy_check
 from procurement.orchestration.nodes.recommend import recommend
 from procurement.orchestration.nodes.supervisor import PlanningError, intake, planner, router
@@ -17,7 +18,6 @@ from procurement.orchestration.nodes.workers.inventory import inventory
 from procurement.orchestration.nodes.workers.pricing import pricing
 from procurement.orchestration.nodes.workers.supplier_intel import supplier_intel
 from procurement.orchestration.state import ProcurementState, WorkerTaskState
-from procurement.schemas.planning import NodeError
 
 Graph = CompiledStateGraph[ProcurementState, None, ProcurementState, ProcurementState]
 
@@ -32,10 +32,6 @@ WORKERS: dict[str, Callable[..., Any]] = {
 def _retry_planner(error: Exception) -> bool:
     """An invalid plan has its own correction step and must not be retried as well."""
     return not isinstance(error, PlanningError) and default_retry_on(error)
-
-
-def error_handler(state: ProcurementState) -> dict[str, NodeError]:
-    return {"failure": state["errors"][0]}
 
 
 def build_graph(checkpointer: BaseCheckpointSaver[Any], store: BaseStore) -> Graph:

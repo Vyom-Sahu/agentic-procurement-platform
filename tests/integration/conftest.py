@@ -22,10 +22,12 @@ from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 
 from procurement.api.container import Container, build_container
 from procurement.api.main import create_app
+from procurement.audit.service import AuditService
 from procurement.auth.local import issue_token
 from procurement.config import Settings, get_settings
 from procurement.db.base import create_engine
-from procurement.db.models import PurchaseRequest, QuotationDocument
+from procurement.db.models import PurchaseRequest, QuotationDocument, Run
+from procurement.ids import uuid7
 from procurement.orchestration.persistence import Persistence, open_persistence
 from procurement.quotations.storage import storage_path
 from procurement.schemas.domain import PurchaseRequestView
@@ -233,3 +235,27 @@ def request_view(**changes: Any) -> PurchaseRequestView:
     """A purchase request as the graph sees it."""
     values = {**draft(), "id": uuid4(), "requester_id": user_id("requester"), "quotation_count": 4}
     return PurchaseRequestView.model_validate({**values, **changes})
+
+
+@pytest.fixture
+async def audit(database: str) -> AsyncIterator[AuditService]:
+    engine = create_engine("audit")
+    yield AuditService(engine)
+    await engine.dispose()
+
+
+@pytest.fixture
+def pending_run(
+    app_engine: AsyncEngine, store_request: Callable[..., Awaitable[PurchaseRequestView]]
+) -> Callable[..., Awaitable[UUID]]:
+    """Insert a pending run, for a new request by default, and return its id."""
+
+    async def insert(request: PurchaseRequestView | None = None) -> UUID:
+        request = request or await store_request()
+        run = Run(id=uuid7(), request_id=request.id, status="pending")
+        run_id = run.id
+        async with AsyncSession(app_engine) as session, session.begin():
+            session.add(run)
+        return run_id
+
+    return insert
