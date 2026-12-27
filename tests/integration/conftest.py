@@ -255,6 +255,12 @@ def request_view(**changes: Any) -> PurchaseRequestView:
 
 
 @pytest.fixture
+async def no_cached_extractions(database: str) -> None:
+    """Forget the quotations other tests had read, so that runs extract them for the first time."""
+    await _admin(database, "DELETE FROM erp.quotation_extracts")
+
+
+@pytest.fixture
 async def audit(database: str) -> AsyncIterator[AuditService]:
     engine = create_engine("audit")
     yield AuditService(engine)

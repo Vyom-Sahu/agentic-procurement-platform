@@ -33,7 +33,7 @@ async def read_timeline(
 
 
 async def test_submitted_request_reaches_approval(
-    mcp_servers: Servers, api: httpx.AsyncClient, auth: Auth
+    no_cached_extractions: None, mcp_servers: Servers, api: httpx.AsyncClient, auth: Auth
 ) -> None:
     headers = auth("requester")
     run_id = await submit_request(api, headers, LAPTOPS)
@@ -43,7 +43,7 @@ async def test_submitted_request_reaches_approval(
     assert run["events_dropped"] == 0
     assert run["usage"]["llm_calls"] > 0
     assert run["usage"]["wall_time_s"] > 0
-    assert run["usage"]["request_kind"] in ("first", "repeat")
+    assert run["usage"]["request_kind"] == "first"
     assert "extraction_cost_usd" in run["usage"]
 
     # The status is stored just before the last events of the stream.

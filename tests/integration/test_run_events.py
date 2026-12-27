@@ -4,9 +4,7 @@ from collections.abc import Awaitable, Callable
 from typing import Any
 from uuid import UUID
 
-import asyncpg
 import pytest
-from conftest import superuser_dsn
 from runner_harness import Harness
 from servers import Servers
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -25,12 +23,8 @@ APPROVE = ApprovalDecision(decision="approve")
 
 @pytest.fixture
 async def laptop_run(
-    database: str, pending_run: PendingRun, store_request: Any, upload: Any
+    no_cached_extractions: None, pending_run: PendingRun, store_request: Any, upload: Any
 ) -> Callable[..., Awaitable[UUID]]:
-    connection = await asyncpg.connect(superuser_dsn(database))
-    await connection.execute("DELETE FROM erp.quotation_extracts")
-    await connection.close()
-
     async def create(count: int = 2) -> UUID:
         request = await store_request()
         for entry in LAPTOPS[:count]:
