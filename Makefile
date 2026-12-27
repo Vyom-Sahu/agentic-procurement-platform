@@ -24,7 +24,8 @@ schema-rag:
 	@echo "pending: lands in todo 13"
 
 migrate: prewarm-models schema-erp schema-rag
-	@echo "pending: lands in todo 4"
+	uv run alembic upgrade head
+	@echo "pending: lands in todo 18"
 
 seed-erp:
 	@echo "pending: lands in todo 5"

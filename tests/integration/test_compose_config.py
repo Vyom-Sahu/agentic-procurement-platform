@@ -9,6 +9,7 @@ from typing import Any
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
+pytestmark = pytest.mark.no_database
 MCP_SERVICES = ("mcp-erp-sql", "mcp-documents", "mcp-supplier")
 
 

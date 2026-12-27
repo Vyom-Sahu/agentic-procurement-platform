@@ -56,6 +56,7 @@ asyncio_default_fixture_loop_scope = "function"
 addopts = "-m 'not live' --strict-markers"
 markers = [
     "live: opt-in tests against the real Anthropic API (never run by default or in CI)",
+    "no_database: integration tests that need no throwaway database",
 ]
 
 [tool.ruff]

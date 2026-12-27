@@ -41,6 +41,7 @@ def test_env_example_matches_the_built_in_defaults(example: Settings) -> None:
 
 def test_dsns_are_composed_from_parts(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("POSTGRES_PORT", "5543")
+    monkeypatch.setenv("POSTGRES_DB", "procurement")
     settings = Settings(_env_file=ROOT / ".env.example")
     assert settings.dsn("app") == "postgresql://app_rw:app-rw-local-pw@localhost:5543/procurement"
     assert settings.dsn("langgraph").endswith("?options=-csearch_path%3Dlanggraph%2Cpublic")
