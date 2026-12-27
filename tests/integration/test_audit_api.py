@@ -1,0 +1,162 @@
+import json
+from collections.abc import AsyncIterator, Callable
+from typing import Any
+
+import asyncpg
+import httpx
+import pytest
+from conftest import draft, superuser_dsn, user_id
+from starlette.formparsers import MultiPartParser
+
+from procurement.audit.service import CHAINS
+
+Auth = Callable[[str], dict[str, str]]
+SMALL_PDF = b"%PDF- secret file content"
+
+
+class ApiChain:
+    """Reads the rows appended to the api chain since the fixture was created."""
+
+    def __init__(self, connection: asyncpg.Connection, start: int) -> None:
+        self._connection, self._start = connection, start
+
+    async def rows(self) -> list[dict[str, Any]]:
+        records = await self._connection.fetch(
+            "SELECT actor_id, event_type, canonical FROM app.audit_log "
+            "WHERE chain_id = 'api' AND chain_seq > $1 ORDER BY chain_seq",
+            self._start,
+        )
+        return [
+            {**dict(record), "details": json.loads(record["canonical"])["details"]}
+            for record in records
+        ]
+
+
+@pytest.fixture
+async def chain(database: str) -> AsyncIterator[ApiChain]:
+    connection = await asyncpg.connect(superuser_dsn(database))
+    start = await connection.fetchval(
+        "SELECT coalesce(max(chain_seq), 0) FROM app.audit_log WHERE chain_id = 'api'"
+    )
+    yield ApiChain(connection, start)
+    await connection.close()
+
+
+async def test_a_change_is_attributed_and_the_handler_gets_the_whole_body(
+    api: httpx.AsyncClient, chain: ApiChain, auth: Auth
+) -> None:
+    body = draft(description="d" * 3000)
+    response = await api.post("/requests", json=body, headers=auth("requester"))
+    assert response.status_code == 201
+    assert response.json()["description"] == body["description"]
+    [row] = await chain.rows()
+    assert row["actor_id"] == str(user_id("requester"))
+    details = row["details"]
+    assert (details["method"], details["path"], details["status"]) == ("POST", "/requests", 201)
+    assert details["principal"] == "requester@local"
+    assert details["body"] == body
+
+
+async def test_large_bodies_are_recorded_as_a_hash(
+    api: httpx.AsyncClient, chain: ApiChain, auth: Auth
+) -> None:
+    body = draft(description="d" * 20_000)
+    response = await api.post("/requests", json=body, headers=auth("requester"))
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["loc"] == ["body", "description"]
+    [row] = await chain.rows()
+    assert row["details"]["body"]["truncated"] is True
+    assert len(row["details"]["body"]["sha256"]) == 64
+    assert "ddd" not in row["canonical"]
+
+
+async def test_reads_are_not_audited(api: httpx.AsyncClient, chain: ApiChain, auth: Auth) -> None:
+    for _ in range(20):
+        assert (await api.get("/requests", headers=auth("requester"))).status_code == 200
+    assert (await api.get("/health")).json() == {"ok": True}
+    assert (await api.get("/suppliers", headers=auth("requester"))).status_code == 200
+    assert await chain.rows() == []
+
+
+async def test_login_attempts_are_recorded_without_the_password(
+    api: httpx.AsyncClient, chain: ApiChain
+) -> None:
+    form = {"username": "approver@local", "password": "wrong-pass-phrase"}
+    assert (await api.post("/auth/token", data=form)).status_code == 401
+    [row] = await chain.rows()
+    assert row["actor_id"] == "anon"
+    assert (row["details"]["status"], row["details"]["username"]) == (401, "approver@local")
+    assert "wrong-pass-phrase" not in row["canonical"]
+    assert "body" not in row["details"]
+
+
+async def test_upload_rows_hold_the_size_but_no_content(
+    api: httpx.AsyncClient, chain: ApiChain, auth: Auth
+) -> None:
+    created = await api.post("/requests", json=draft(), headers=auth("requester"))
+    url = f"/requests/{created.json()['id']}/quotations"
+    files = {"file": ("q.pdf", SMALL_PDF, "application/pdf")}
+    response = await api.post(
+        url, files=files, data={"supplier_id": "1"}, headers=auth("requester")
+    )
+    assert response.status_code == 422
+    row = (await chain.rows())[-1]
+    assert row["details"]["path"] == url
+    assert row["details"]["body"]["content_length"] > len(SMALL_PDF)
+    assert "secret file content" not in row["canonical"]
+
+
+async def test_oversized_upload_is_refused_unparsed_and_still_audited(
+    api: httpx.AsyncClient, chain: ApiChain, auth: Auth, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    created = await api.post("/requests", json=draft(), headers=auth("requester"))
+    parsed: list[int] = []
+    monkeypatch.setattr(MultiPartParser, "parse", lambda self: parsed.append(1))
+    url = f"/requests/{created.json()['id']}/quotations"
+    headers = {
+        **auth("requester"),
+        "Content-Length": str(50 * 1024 * 1024),
+        "Content-Type": "multipart/form-data; boundary=x",
+    }
+    assert (await api.post(url, content=b"--x", headers=headers)).status_code == 413
+    assert parsed == []
+    refused = [row for row in await chain.rows() if row["details"]["status"] == 413]
+    assert [row["details"]["path"] for row in refused] == [url]
+
+
+async def test_admin_queries_are_audited_and_paged(
+    api: httpx.AsyncClient, chain: ApiChain, auth: Auth
+) -> None:
+    for _ in range(3):
+        await api.post("/requests", json=draft(), headers=auth("requester"))
+    before = len(await chain.rows())
+    params: dict[str, Any] = {
+        "chain_id": "api",
+        "actor_id": str(user_id("requester")),
+        "event_type": "http_request",
+        "since": "2020-01-01T00:00:00Z",
+        "limit": 2,
+    }
+    first = (await api.get("/admin/audit", params=params, headers=auth("admin"))).json()
+    assert len(await chain.rows()) == before + 1
+    assert len(first["items"]) == 2
+    params["before_id"] = first["next_before_id"]
+    second = (await api.get("/admin/audit", params=params, headers=auth("admin"))).json()
+    ids = [row["id"] for row in first["items"] + second["items"]]
+    assert ids == sorted(set(ids), reverse=True)
+    assert first["items"][0]["details"]["path"] == "/requests"
+
+
+async def test_verify_reports_every_chain(api: httpx.AsyncClient, auth: Auth) -> None:
+    await api.post("/requests", json=draft(), headers=auth("requester"))
+    report = (await api.get("/admin/audit/verify", headers=auth("admin"))).json()
+    assert set(report) == set(CHAINS)
+    assert all(status["ok"] for status in report.values())
+    assert report["api"]["length"] > 0
+
+
+async def test_admin_endpoints_need_the_admin_scope(api: httpx.AsyncClient, auth: Auth) -> None:
+    for path in ("/admin/audit", "/admin/audit/verify"):
+        assert (await api.get(path)).status_code == 401
+        for role in ("requester", "approver"):
+            assert (await api.get(path, headers=auth(role))).status_code == 403

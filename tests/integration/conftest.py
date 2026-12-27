@@ -12,12 +12,14 @@ from typing import Any
 from uuid import NAMESPACE_DNS, UUID, uuid5
 
 import asyncpg
+import httpx
 import pytest
 from seed_erp import LAPTOP_SKU
 from seed_users import USERS
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from procurement.api.container import Container, build_container
+from procurement.api.main import create_app
 from procurement.auth.local import issue_token
 from procurement.config import Settings, get_settings
 from procurement.db.base import create_engine
@@ -135,3 +137,19 @@ def draft(**changes: Any) -> dict[str, Any]:
         "budget_inr": 1200000.5,
         **changes,
     }
+
+
+@pytest.fixture
+async def api(
+    database: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> AsyncIterator[httpx.AsyncClient]:
+    """A client of the complete application, started through its lifespan."""
+    monkeypatch.setenv("QUOTATION_STORE_DIR", str(tmp_path / "quotations"))
+    get_settings.cache_clear()
+    app = create_app()
+    transport = httpx.ASGITransport(app=app)
+    async with (
+        app.router.lifespan_context(app),
+        httpx.AsyncClient(transport=transport, base_url="http://test") as client,
+    ):
+        yield client

@@ -7,14 +7,14 @@ not self-detectable: verify_chain returns the length for comparison with an exte
 
 import hashlib
 import json
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Sequence
 from datetime import UTC, datetime
 from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 from sqlalchemy import insert, select, text
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine
+from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine, AsyncSession
 
 from procurement.audit.redaction import redact
 from procurement.db.models import AuditLog
@@ -154,6 +154,31 @@ class AuditService:
     async def verify_all(self) -> AsyncIterator[tuple[str, ChainStatus]]:
         for chain_id in CHAINS:
             yield chain_id, await self.verify_chain(chain_id)
+
+    async def search(
+        self,
+        *,
+        actor_id: str | None = None,
+        event_type: str | None = None,
+        chain_id: str | None = None,
+        since: datetime | None = None,
+        before_id: int | None = None,
+        limit: int = 50,
+    ) -> Sequence[AuditLog]:
+        """Return matching records, newest first, older than before_id."""
+        query = select(AuditLog).order_by(AuditLog.id.desc()).limit(limit)
+        if actor_id is not None:
+            query = query.where(AuditLog.actor_id == actor_id)
+        if event_type is not None:
+            query = query.where(AuditLog.event_type == event_type)
+        if chain_id is not None:
+            query = query.where(AuditLog.chain_id == chain_id)
+        if since is not None:
+            query = query.where(AuditLog.ts >= since)
+        if before_id is not None:
+            query = query.where(AuditLog.id < before_id)
+        async with AsyncSession(self._engine) as session:
+            return (await session.scalars(query)).all()
 
 
 def _columns_match(row: dict[str, Any]) -> bool:
