@@ -10,8 +10,12 @@ up:
 down:
 	docker compose down
 
+# Downloads the embedding model to the host cache, then seeds the containers' cache volume from it.
 prewarm-models:
-	@echo "pending: lands in todo 3"
+	@uv run python -m procurement.embeddings.prewarm
+	@docker compose run --rm --no-deps -T --user root \
+		-v "$$(uv run python -c 'from procurement.config import get_settings; print(get_settings().fastembed_cache)'):/seed:ro" \
+		api sh -c 'cp -a -n /seed/. /models/fastembed/ && chown -R appuser:appuser /models/fastembed'
 
 schema-erp:
 	@echo "pending: lands in todo 5"
