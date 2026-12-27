@@ -34,13 +34,13 @@ jobs:
           done < security/accepted-advisories.txt
           uv run pip-audit "${args[@]}"
       - name: Start postgres
-        run: if [ -f docker-compose.yml ]; then docker compose up -d --wait postgres; fi
+        run: docker compose up -d --wait postgres
       - name: Prewarm embedding model
-        run: if [ -f src/procurement/embeddings/__init__.py ]; then make prewarm-models; fi
+        run: make prewarm-models
       - name: Migrate
-        run: if [ -f alembic.ini ]; then make migrate; fi
+        run: make migrate
       - name: Seed
-        run: if [ -f scripts/seed_erp.py ]; then make seed; fi
+        run: make seed
       - name: Lint
         run: uv run ruff check .
       - name: Types
@@ -49,7 +49,7 @@ jobs:
         run: uv run pytest -m "not live"
       - name: Stop postgres
         if: always()
-        run: if [ -f docker-compose.yml ]; then docker compose down -v; fi
+        run: docker compose down -v
 
   console:
     runs-on: ubuntu-latest

@@ -2,7 +2,7 @@ SHELL := /bin/bash
 .NOTPARALLEL:
 
 .PHONY: up down prewarm-models schema-erp schema-rag migrate seed-erp gen-docs ingest seed-users seed \
-	test lint type gen-api env-file bootstrap demo-smoke demo demo-live extraction-report pitch-metrics
+	test lint type gen-api env-file bootstrap demo-smoke demo require-live demo-live extraction-report pitch-metrics
 
 up:
 	docker compose up -d --wait
@@ -68,11 +68,17 @@ demo-smoke: export LLM_PROVIDER = fake
 demo-smoke: bootstrap
 	uv run python scripts/demo_smoke.py
 
-demo: prewarm-models
-	@echo "pending: lands in todo 34"
+demo: export LLM_PROVIDER = fake
+demo: bootstrap
+	uv run python scripts/demo.py
 
-demo-live: prewarm-models
-	@echo "pending: lands in todo 34"
+require-live: env-file
+	@uv run python scripts/demo.py --check-live
+
+# The same scenarios on the real model, which costs money. Never run in CI.
+demo-live: export LLM_PROVIDER = anthropic
+demo-live: require-live bootstrap
+	uv run python scripts/demo.py
 
 # Calls the live model, which costs money.
 extraction-report:
