@@ -85,4 +85,4 @@ extraction-report:
 	uv run python scripts/extraction_accuracy.py
 
 pitch-metrics:
-	@echo "pending: lands in todo 35"
+	uv run python scripts/render_pitch_metrics.py

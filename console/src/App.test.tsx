@@ -54,7 +54,7 @@ test("approvers reach the queue", async () => {
 });
 
 test("admins see the state of the audit chains", async () => {
-  const intact = { ok: true, rows: 3, first_broken_seq: null };
+  const intact = { ok: true, length: 3, first_bad_seq: null };
   const routes = { "GET /auth/me": ADMIN, "GET /requests": [] };
   fakeApi({ ...routes, "GET /admin/audit/verify": { api: intact } });
   const { unmount } = renderApp("/requests");
