@@ -1,30 +1,16 @@
 import asyncio
-import json
 from collections.abc import AsyncIterator
 from typing import Any
 
 import asyncpg
-import httpx
 import pytest
 from conftest import superuser_dsn
 from fastmcp import Client, FastMCP
-from fastmcp.exceptions import ToolError
+from mcp_helpers import audit_rows, call, check_bearer_and_health, failure
 
 from procurement.config import get_settings
-from procurement.mcp_servers.common.http import http_app
 from procurement.mcp_servers.erp_sql.guard import GuardRejection, guard
 from procurement.mcp_servers.erp_sql.server import build_server
-
-INITIALIZE = {
-    "jsonrpc": "2.0",
-    "id": 1,
-    "method": "initialize",
-    "params": {
-        "protocolVersion": "2025-06-18",
-        "capabilities": {},
-        "clientInfo": {"name": "test", "version": "1"},
-    },
-}
 
 REJECTED = {
     "WITH x AS (DELETE FROM erp.suppliers RETURNING *) SELECT * FROM x": "DELETE",
@@ -82,19 +68,6 @@ async def server(database: str) -> FastMCP:
 async def client(server: FastMCP) -> AsyncIterator[Client[Any]]:
     async with Client(server) as connected:
         yield connected
-
-
-async def call(client: Client[Any], tool: str, **arguments: Any) -> dict[str, Any]:
-    result = await client.call_tool(tool, arguments)
-    payload: dict[str, Any] = json.loads(result.content[0].text)
-    return payload
-
-
-async def failure(client: Client[Any], tool: str, **arguments: Any) -> dict[str, Any]:
-    with pytest.raises(ToolError) as caught:
-        await client.call_tool(tool, arguments)
-    payload: dict[str, Any] = json.loads(str(caught.value))
-    return payload
 
 
 @pytest.mark.parametrize(("sql", "reason"), REJECTED.items(), ids=lambda value: value[:50])
@@ -190,14 +163,11 @@ async def test_card_built_before_seeding_is_not_cached(database: str) -> None:
 
 
 async def test_every_call_is_audited(client: Client[Any], database: str) -> None:
-    owner = await asyncpg.connect(superuser_dsn(database))
-    query = "SELECT canonical FROM app.audit_log WHERE chain_id = 'erp-sql' ORDER BY chain_seq"
-    before = len(await owner.fetch(query))
+    before = len(await audit_rows(database, "erp-sql"))
     await call(client, "run_select", sql="SELECT 1")
     await failure(client, "run_select", sql="SELECT * FROM app.users")
     await call(client, "get_schema_card")
-    rows = [json.loads(row["canonical"]) for row in (await owner.fetch(query))[before:]]
-    await owner.close()
+    rows = (await audit_rows(database, "erp-sql"))[before:]
     assert [(row["resource"], row["details"]["ok"]) for row in rows] == [
         ("run_select", True),
         ("run_select", False),
@@ -209,17 +179,4 @@ async def test_every_call_is_audited(client: Client[Any], database: str) -> None
 
 
 async def test_http_needs_the_bearer_token_except_for_health(server: FastMCP) -> None:
-    app = http_app(server, "right-token")
-    headers = {"Accept": "application/json, text/event-stream"}
-    async with (
-        app.router.lifespan_context(app),
-        httpx.AsyncClient(
-            transport=httpx.ASGITransport(app=app), base_url="http://localhost", headers=headers
-        ) as http,
-    ):
-        for wrong in ({}, {"Authorization": "Bearer wrong"}, {"Authorization": "right-token"}):
-            assert (await http.post("/mcp", json=INITIALIZE, headers=wrong)).status_code == 401
-        right = {"Authorization": "Bearer right-token"}
-        assert (await http.post("/mcp", json=INITIALIZE, headers=right)).status_code == 200
-        assert (await http.get("/health")).json() == {"ok": True}
-        assert (await http.get("/health/")).status_code == 401
+    await check_bearer_and_health(server)
