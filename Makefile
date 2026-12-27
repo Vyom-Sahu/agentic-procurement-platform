@@ -21,7 +21,7 @@ schema-erp:
 	uv run python scripts/apply_erp_schema.py
 
 schema-rag:
-	@echo "pending: lands in todo 13"
+	uv run python scripts/apply_rag_schema.py
 
 migrate: prewarm-models schema-erp schema-rag
 	uv run alembic upgrade head
@@ -34,7 +34,7 @@ gen-docs:
 	uv run python scripts/generate_sample_docs.py --check
 
 ingest: prewarm-models
-	@echo "pending: lands in todo 13"
+	uv run python -m procurement.rag.ingest
 
 seed-users:
 	uv run python scripts/seed_users.py

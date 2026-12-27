@@ -72,9 +72,11 @@ def database() -> Iterator[str]:
     try:
         asyncio.run(_admin(name, *init))
         run_step("scripts/apply_erp_schema.py")
+        run_step("scripts/apply_rag_schema.py")
         run_step("-m", "alembic", "upgrade", "head")
         run_step("scripts/seed_erp.py")
         run_step("scripts/seed_users.py")
+        run_step("-m", "procurement.rag.ingest")
         yield name
     finally:
         if previous is None:

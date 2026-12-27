@@ -1,0 +1,25 @@
+-- Rendered by scripts/apply_rag_schema.py, which fills in EMBEDDING_DIM. Safe to apply repeatedly.
+
+CREATE TABLE IF NOT EXISTS rag.documents (
+    id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    source_path text NOT NULL UNIQUE,
+    title text NOT NULL,
+    doc_type text NOT NULL CHECK (doc_type IN ('policy', 'history')),
+    sha256 char(64) NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS rag.chunks (
+    id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    document_id bigint NOT NULL REFERENCES rag.documents (id) ON DELETE CASCADE,
+    ord integer NOT NULL,
+    section text NOT NULL,
+    text text NOT NULL,
+    embedding vector({EMBEDDING_DIM}) NOT NULL,
+    tsv tsvector GENERATED ALWAYS AS (to_tsvector('english', text)) STORED,
+    metadata jsonb NOT NULL DEFAULT '{}',
+    UNIQUE (document_id, ord)
+);
+
+CREATE INDEX IF NOT EXISTS ix_chunks_embedding
+    ON rag.chunks USING hnsw (embedding vector_cosine_ops);
+CREATE INDEX IF NOT EXISTS ix_chunks_tsv ON rag.chunks USING gin (tsv);

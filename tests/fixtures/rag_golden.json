@@ -1,0 +1,14 @@
+[
+  {"query": "when is senior approval required", "document": "approval-thresholds"},
+  {"query": "what if an order exceeds its budget", "document": "approval-thresholds"},
+  {"query": "can I split an order to stay under the limit", "document": "approval-thresholds"},
+  {"query": "may I approve a purchase I requested myself", "document": "approval-thresholds"},
+  {"query": "how late may a delivery be before penalties apply", "document": "delivery-slas"},
+  {"query": "are advance payments to suppliers allowed", "document": "payment-terms"},
+  {"query": "which vendors do we favour for a category", "document": "preferred-suppliers"},
+  {"query": "buying from only one supplier without competing quotations", "document": "single-source-justification"},
+  {"query": "gifts, bribery and conflicts of interest", "document": "vendor-code-of-conduct"},
+  {"query": "Qwikdeal late deliveries and defects", "document": "qwikdeal-infotech"},
+  {"query": "past orders from Zentavo Compute", "document": "zentavo-compute"},
+  {"query": "Ergovana chair supplier track record", "document": "ergovana-furniture"}
+]
