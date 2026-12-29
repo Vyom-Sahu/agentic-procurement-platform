@@ -25,6 +25,7 @@ from demo_client import MANIFEST, DemoFailure, User, expect, expect_intact_audit
 
 from procurement.config import get_settings
 from procurement.evals.trajectory import check_trajectory, expected_waves
+from procurement.money import format_inr
 from procurement.orchestration.graph import build_graph
 from procurement.orchestration.persistence import open_persistence
 from procurement.schemas.domain import SupplierProfile
@@ -134,7 +135,7 @@ class Demo:
         expect(payload["total_inr"] < threshold, "the order should stay below the threshold")
         expect("budget_exceeded" in codes, f"no budget_exceeded finding: {codes}")
         expect(payload["over_by_inr"] > 0, "the approval does not say by how much")
-        note = f"budget_exceeded: by {payload['over_by_inr']} INR"
+        note = f"budget_exceeded: by {format_inr(payload['over_by_inr'])}"
         return self._approve("D", "over budget", "over-budget", run_id, approval, note)
 
     def separation_of_duties(self) -> Outcome:
@@ -279,11 +280,11 @@ def cost(usage: dict[str, Any], live: bool) -> str:
     if usage["estimated_cost_usd"] is None:
         return "price not configured"
     rupees = usage["estimated_cost_inr"]
-    return f"USD {usage['estimated_cost_usd']:.4f}" + (f" / INR {rupees:.2f}" if rupees else "")
+    return f"USD {usage['estimated_cost_usd']:.4f}" + (f" / {format_inr(rupees)}" if rupees else "")
 
 
 def print_summary(outcomes: list[Outcome], live: bool) -> None:
-    head = ["scenario", "status", "total INR", "budget INR", "approval", "LLM calls"]
+    head = ["scenario", "status", "total", "budget", "approval", "LLM calls"]
     rows = [[*head, "tokens", "time s", "cost", "trajectory"]]
     for outcome in outcomes:
         usage = outcome.run["usage"]
@@ -291,8 +292,8 @@ def print_summary(outcomes: list[Outcome], live: bool) -> None:
             [
                 f"{outcome.name} {outcome.title}",
                 outcome.run["status"],
-                f"{outcome.payload['total_inr']:.2f}",
-                f"{outcome.payload['budget_inr']:.2f}",
+                format_inr(outcome.payload["total_inr"]),
+                format_inr(outcome.payload["budget_inr"]),
                 "required" if outcome.payload["policy"]["approval_required"] else "not required",
                 str(usage["llm_calls"]),
                 str(usage["input_tokens"] + usage["output_tokens"]),
