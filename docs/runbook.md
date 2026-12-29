@@ -1,6 +1,7 @@
 # Runbook
 
-All commands run in the repository root. Settings live in `.env`; `.env.example` explains each one.
+All commands run in the repository root. Settings live in `.env`; `.env.example` explains each one. Run `make up`
+after a change, because the containers read their settings at start.
 
 ## Start and stop
 
@@ -38,6 +39,8 @@ submit a new request after fixing the cause.
 | --- | --- |
 | `extraction:transport` | The documents server was not reachable |
 | `extraction:no_quotes_extracted` | None of the PDFs could be read. The simulation reads only the sample PDFs |
+| `policy_check:no_quotes` | No quotation could be compared, for example because none is in rupees |
+| `router:loop_guard`, `router:plan_deadlock` | The plan did not finish within `MAX_PLAN_ITERATIONS`, or its tasks wait for each other |
 | `exception:<name>` | An unexpected error; see `docker compose logs api` |
 
 ## Audit log
@@ -63,7 +66,9 @@ reported as unknown. Prices apply to all runs when they are displayed, including
 Uploaded PDFs are in the Docker volume `quotations`, as `<request id>/<sha256>.pdf`. The API writes
 them, the documents server can only read them. Deleting an attachment from a draft deletes its file.
 Files of submitted requests are kept, because they are evidence for the decision. There is no
-automatic cleanup: agree on a retention period and delete the folders of older requests.
+automatic cleanup: agree on a retention period and delete the folders of older
+requests. Their extracted content also remains in `erp.quotation_extracts` and in the checkpoints in
+the `langgraph` schema, so include both.
 
 ## Rotate secrets
 
@@ -75,11 +80,21 @@ automatic cleanup: agree on a retention period and delete the folders of older r
 
 ## Change the embedding model
 
-`EMBEDDING_DIM` is part of the table definitions, so vectors of another size need new tables. As the
-schema owner, drop `rag.chunks`, `rag.documents`, `langgraph.store_vectors` and
-`langgraph.vector_migrations`. Set `EMBEDDINGS_PROVIDER` and `EMBEDDING_DIM`, then run
-`make migrate`, `make ingest` and `make up`. Existing notes on suppliers stay readable but are found
-by similarity only after they have been written again.
+This needs a code change first, because only one local model is built in. Do not drop any table
+before step 3 passes.
+
+1. For another local model, change `FASTEMBED_MODEL` in `src/procurement/embeddings/__init__.py` to a
+   model that fastembed supports. For a hosted provider, implement the `VoyageEmbeddings` class or
+   one like it, and let `prewarm.py` skip the download for that provider.
+2. Set `EMBEDDING_DIM`, and for a hosted provider `EMBEDDINGS_PROVIDER`, in `.env`.
+3. Run `make prewarm-models`. It fails when `EMBEDDING_DIM` does not fit the model.
+4. Stop the API with `docker compose stop api`. If the size changed, the tables must be created
+   again. As the schema owner, drop `rag.chunks`, `rag.documents`, `langgraph.store_vectors` and
+   `langgraph.vector_migrations`.
+5. Run `docker compose build`, `make migrate`, `make ingest` and `make up`.
+
+Notes on suppliers written before the change are kept, but similarity search no longer finds them.
+The newest note of each supplier is still used.
 
 ## Capacity
 

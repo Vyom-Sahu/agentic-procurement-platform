@@ -72,7 +72,7 @@ scripts, `samples` the quotation PDFs, `tests` the tests.
 | --- | --- | --- |
 | Unit and integration | `make test` | Postgres from the stack, no key |
 | Lint and types | `make lint`, `make type` | nothing |
-| Console | `npm test --prefix console` | Node 22 or later |
+| Console | `npm ci --prefix console`, then `npm test --prefix console` | Node 22 or later |
 | One request end to end | `make demo-smoke` | Docker, no key |
 | Five scenarios end to end | `make demo` | Docker, no key |
 | Live model | `uv run pytest -m live` | a paid key |

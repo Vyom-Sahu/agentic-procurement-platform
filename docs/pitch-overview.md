@@ -24,8 +24,11 @@ When a source is down, the run continues where it safely can, and the approver s
 
 | Data | Where it goes |
 | --- | --- |
-| Quotation PDFs and prompts, which include request details | The model provider, in live mode |
+| Quotation PDFs and prompts | The model provider, in live mode |
 | Embeddings, database, files, audit log | They stay local |
+
+Prompts contain what the agents need: request details, quoted prices, stock levels, supplier records,
+earlier outcomes with approver comments, and policy excerpts.
 
 To keep model traffic in a region, evaluate Claude on AWS Bedrock or Google Cloud Vertex AI.
 

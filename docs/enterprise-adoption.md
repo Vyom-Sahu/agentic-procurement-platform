@@ -13,6 +13,7 @@ can be replaced on its own.
 | Identity | Local users and signed tokens | A `TokenVerifier` for OIDC that checks tokens against the provider's JWKS | `auth/protocol.py` |
 | Console session | Token in sessionStorage | An httpOnly cookie set by a backend login | `console/src/api/client.ts` |
 | Document storage | Docker volume | Object storage with the same path, `<request id>/<sha256>.pdf` | `quotations/storage.py` |
+| Database | Postgres in Docker | Managed Postgres. Each role has a DSN setting, such as `APP_DSN`, that replaces the composed address; pass it to the containers in `docker-compose.yml` | `config.py` |
 | Embeddings | Small local model | The company's embedding endpoint | `embeddings` |
 | Language models | Simulated, or the Anthropic API | Other model IDs through settings, or Claude on AWS Bedrock or Google Cloud Vertex AI | `llm/factory.py` |
 | Secrets | `.env` file | A vault that provides environment variables | `config.py` |
@@ -35,6 +36,7 @@ Deliberately left out of the prototype:
 - Request changes: an approver sends a request back for revision instead of rejecting it.
 - Tracing dashboard, for example Langfuse.
 - Golden-dataset evaluation: scoring of whole recommendations against expert decisions.
+- Capacity rejection: refusing new runs when the queue is long. Today they wait.
 - Admin endpoint for recovery. Today a restart does the same.
 
 ## Not ready for production
