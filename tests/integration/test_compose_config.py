@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 import subprocess
 from pathlib import Path
 from typing import Any
@@ -60,6 +61,31 @@ def test_every_mcp_server_writes_its_own_audit_chain(services: dict[str, Any]) -
     supplier_env = services["mcp-supplier"]["environment"]
     supplier_credentials = {key for key in supplier_env if key.endswith(("_PASSWORD", "_DSN"))}
     assert supplier_credentials == {"AUDIT_WRITER_PASSWORD"}
+
+
+# Settings that by design do not reach the api from .env.
+NOT_FOR_THE_API = {
+    # Compose itself and the postgres container.
+    *("COMPOSE_PROJECT_NAME", "POSTGRES_PORT", "APP_PORT", "PORTAL_PORT"),
+    *("POSTGRES_USER", "POSTGRES_PASSWORD"),
+    # Credentials of other services, of migrations and of seeds.
+    *("PROCUREMENT_ADMIN_USER", "PROCUREMENT_ADMIN_PASSWORD", "DEMO_PASSWORD"),
+    *("ERP_READONLY_USER", "ERP_READONLY_PASSWORD"),
+    *("DOCS_WRITER_USER", "DOCS_WRITER_PASSWORD"),
+    "PORTAL_FAIL_ENDPOINTS",
+    # Paths inside the container are fixed.
+    *("FASTEMBED_CACHE", "QUOTATION_STORE_DIR"),
+}
+
+
+def test_every_documented_setting_reaches_the_api() -> None:
+    documented = set(
+        re.findall(r"^(?:# )?([A-Z][A-Z0-9_]+)=", (ROOT / ".env.example").read_text(), re.MULTILINE)
+    )
+    assert documented >= NOT_FOR_THE_API
+    expected = {name: f"value-of-{name}" for name in documented - NOT_FOR_THE_API}
+    environment = render(**expected)["api"]["environment"]
+    assert {name: environment.get(name) for name in expected} == expected
 
 
 def test_portal_failure_injection_is_passed_through() -> None:
