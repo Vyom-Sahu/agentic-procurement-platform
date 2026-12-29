@@ -107,7 +107,7 @@ async def get_timeline(
     run_id: UUID,
     principal: Reader,
     session: SessionDep,
-    after_seq: Annotated[int, Query(ge=0)] = 0,
+    after_seq: Annotated[int, Query(ge=0, le=2**31 - 1)] = 0,
     limit: Annotated[int, Query(ge=1, le=500)] = 200,
 ) -> TimelinePage:
     """In causal order. Pass next_after_seq as after_seq to get the following page."""

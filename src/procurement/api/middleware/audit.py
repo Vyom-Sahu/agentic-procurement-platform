@@ -20,6 +20,7 @@ CHANGING_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
 AUDITED_READS = {"/admin/audit", "/admin/audit/verify"}
 MAX_BODY_BYTES = 16 * 1024
 MAX_BODY_DEPTH = 32
+JSON_SUFFIXES = ("/json", "+json")
 
 
 class JsonBodyCapture:
@@ -92,10 +93,11 @@ class AuditMiddleware:
             return
         state: dict[str, Any] = scope.setdefault("state", {})
         headers = Headers(scope=scope)
-        content_type = headers.get("content-type", "")
+        content_type = headers.get("content-type", "").partition(";")[0].strip().lower()
         is_auth = scope["path"].startswith("/auth/")
         capture: JsonBodyCapture | None = None
-        if content_type.startswith("application/json") and not is_auth:
+        is_json = content_type.startswith("application/") and content_type.endswith(JSON_SUFFIXES)
+        if is_json and not is_auth:
             capture = JsonBodyCapture(receive)
             await capture.prefetch()
 
@@ -120,7 +122,7 @@ class AuditMiddleware:
             }
             if capture:
                 details["body"] = capture.summary()
-            elif content_type.startswith("multipart/form-data"):
+            elif content_type == "multipart/form-data":
                 length = headers.get("content-length")
                 details["body"] = {
                     "content_type": "multipart/form-data",

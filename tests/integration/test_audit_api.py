@@ -1,6 +1,7 @@
 import json
 from collections.abc import AsyncIterator, Callable
 from typing import Any
+from uuid import UUID
 
 import asyncpg
 import httpx
@@ -205,3 +206,29 @@ async def test_text_that_cannot_be_encoded_is_refused_and_recorded(
     assert response.json()["detail"][0]["loc"] == ["body", "title"]
     [row] = await chain.rows()
     assert row["details"]["body"]["title"] == "a\\ud800b"
+
+
+@pytest.mark.parametrize("content_type", ["Application/JSON; charset=utf-8", "application/x+json"])
+async def test_every_json_media_type_is_recorded_with_its_body(
+    api: httpx.AsyncClient, chain: ApiChain, auth: Auth, content_type: str
+) -> None:
+    headers = {**auth("requester"), "content-type": content_type}
+    body = draft()
+    assert (await api.post("/requests", content=json.dumps(body), headers=headers)).is_success
+    [row] = await chain.rows()
+    assert row["details"]["body"] == body
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "/admin/audit?actor_id=%00",
+        "/admin/audit?before_id=99999999999999999999999",
+        "/suppliers?category=%00",
+        f"/runs/{UUID(int=1)}/timeline?after_seq=99999999999999999999999",
+    ],
+)
+async def test_filters_refuse_values_the_database_cannot_hold(
+    api: httpx.AsyncClient, auth: Auth, path: str
+) -> None:
+    assert (await api.get(path, headers=auth("admin"))).status_code == 422

@@ -12,6 +12,7 @@ from pydantic import BaseModel
 from procurement.api.deps import ContainerDep, require_scopes
 from procurement.audit.service import ChainStatus
 from procurement.auth.protocol import Principal
+from procurement.schemas.domain import PlainText
 
 router = APIRouter(prefix="/admin", tags=["admin"])
 
@@ -39,11 +40,11 @@ class AuditPage(BaseModel):
 async def list_audit(
     _: Admin,
     container: ContainerDep,
-    actor_id: str | None = None,
-    event_type: str | None = None,
-    chain_id: str | None = None,
+    actor_id: PlainText | None = None,
+    event_type: PlainText | None = None,
+    chain_id: PlainText | None = None,
     since: datetime | None = None,
-    before_id: int | None = None,
+    before_id: Annotated[int | None, Query(ge=1, le=2**63 - 1)] = None,
     limit: Annotated[int, Query(ge=1, le=200)] = 50,
 ) -> AuditPage:
     """Newest first. Pass next_before_id as before_id to get the following page."""

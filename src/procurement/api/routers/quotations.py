@@ -27,6 +27,7 @@ from procurement.quotations.storage import (
     count_pages,
     display_filename,
 )
+from procurement.schemas.domain import PlainText
 
 router = APIRouter(prefix="/requests/{request_id}/quotations", tags=["quotations"])
 suppliers_router = APIRouter(prefix="/suppliers", tags=["suppliers"])
@@ -219,6 +220,6 @@ async def _audit(
 
 @suppliers_router.get("")
 async def list_suppliers(
-    _: Reader, session: SessionDep, category: str | None = None
+    _: Reader, session: SessionDep, category: PlainText | None = None
 ) -> list[SupplierOption]:
     return await active_suppliers(session, category)
