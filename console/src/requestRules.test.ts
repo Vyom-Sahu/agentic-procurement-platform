@@ -30,6 +30,7 @@ test.each([
   ["needed_by", "2026-01-15"],
   ["needed_by", ""],
   ["budget_inr", "0"],
+  ["budget_inr", "0.001"],
   ["budget_inr", ""],
   ["budget_inr", "1e12"],
 ] as const)("%s cannot be %j", (field, value) => {
