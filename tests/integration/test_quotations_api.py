@@ -3,11 +3,12 @@ import io
 from collections.abc import AsyncIterator, Callable
 from pathlib import Path
 from typing import Any
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import httpx
+import psycopg
 import pytest
-from conftest import RecordingEngine, draft
+from conftest import RecordingEngine, draft, superuser_dsn
 from fastapi import FastAPI
 from reportlab.pdfgen.canvas import Canvas
 from sqlalchemy import select
@@ -18,7 +19,7 @@ from procurement.api.container import Container
 from procurement.api.middleware.body_limit import UploadBodyLimitMiddleware
 from procurement.api.routers import quotations, requests
 from procurement.db.models import AuditLog
-from procurement.quotations.storage import display_filename, storage_path
+from procurement.quotations.storage import QuotationStore, display_filename, storage_path
 
 Auth = Callable[[str], dict[str, str]]
 MB = 1024 * 1024
@@ -277,3 +278,32 @@ def test_display_filename() -> None:
     assert display_filename("C:\\docs\\offer\x00\u202e.pdf") == "offer.pdf"
     assert display_filename(None) == display_filename("/") == "quotation.pdf"
     assert len(display_filename("x" * 400)) == 255
+
+
+async def test_the_request_is_locked_while_a_file_is_removed(
+    client: httpx.AsyncClient,
+    request_id: str,
+    upload: Any,
+    auth: Auth,
+    database: str,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Otherwise an upload of the same file at that moment would lose its stored copy."""
+    document_id = (await upload(make_pdf(1))).json()["id"]
+    remove = QuotationStore.delete
+    refused: list[bool] = []
+
+    def checked(self: QuotationStore, owner: UUID, file_hash: str) -> None:
+        with psycopg.connect(superuser_dsn(database)) as other:
+            try:
+                other.execute(
+                    "SELECT id FROM app.purchase_requests WHERE id = %s FOR UPDATE NOWAIT", [owner]
+                )
+            except psycopg.errors.LockNotAvailable:
+                refused.append(True)
+        remove(self, owner, file_hash)
+
+    monkeypatch.setattr(QuotationStore, "delete", checked)
+    url = f"/requests/{request_id}/quotations/{document_id}"
+    assert (await client.delete(url, headers=auth("requester"))).status_code == 204
+    assert refused == [True]

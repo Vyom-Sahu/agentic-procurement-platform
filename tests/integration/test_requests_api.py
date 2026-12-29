@@ -99,6 +99,9 @@ async def test_create_attach_submit(
     [
         {"quantity": 0},
         {"budget_inr": 0},
+        {"budget_inr": 0.001},
+        {"budget_inr": 999999999999.999},
+        {"title": "a\x00b"},
         {"needed_by": date.today().isoformat()},
         {"category": "office-chairs"},
         {"category": "unknown"},

@@ -5,11 +5,21 @@ from datetime import date
 from typing import Annotated, Literal, Self
 from uuid import UUID
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import AfterValidator, BaseModel, Field, model_validator
 
 DataGap = Literal[
     "performance", "recent_pos", "memory", "history_rag", "delivery_estimate", "inventory"
 ]
+
+
+def _storable(value: str) -> str:
+    if any(char == "\x00" or "\ud800" <= char <= "\udfff" for char in value):
+        raise ValueError("the text contains characters that cannot be stored")
+    return value
+
+
+# Text typed by a user. Postgres cannot store NUL characters or lone surrogates.
+PlainText = Annotated[str, AfterValidator(_storable)]
 
 
 class LineItem(BaseModel):
@@ -153,7 +163,7 @@ class ApprovalRequest(BaseModel):
 
 class ApprovalDecision(BaseModel):
     decision: Literal["approve", "reject"]
-    comment: Annotated[str, Field(max_length=2000)] | None = None
+    comment: Annotated[PlainText, Field(max_length=2000)] | None = None
 
     @model_validator(mode="after")
     def _reject_needs_comment(self) -> Self:

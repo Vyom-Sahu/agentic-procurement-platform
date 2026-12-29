@@ -47,6 +47,17 @@ def record_hash(canonical: str, prev_hash: bytes) -> bytes:
     return hashlib.sha256(canonical.encode("utf-8") + prev_hash).digest()
 
 
+def storable(value: Any) -> Any:
+    """Return a copy whose text Postgres can hold: escapes lone surrogates and NUL characters."""
+    if isinstance(value, str):
+        return value.encode("utf-8", "backslashreplace").decode("utf-8").replace("\x00", "\\x00")
+    if isinstance(value, dict):
+        return {storable(key): storable(item) for key, item in value.items()}
+    if isinstance(value, list | tuple):
+        return [storable(item) for item in value]
+    return value
+
+
 def canonicalize(chain_id: str, seq: int, ts: datetime, event: AuditEvent) -> str:
     record = {
         **redact(event.model_dump(mode="json")),
@@ -72,6 +83,7 @@ class AuditService:
         return await self._append(chain_id, event, once=True)
 
     async def _append(self, chain_id: str, event: AuditEvent, *, once: bool) -> int:
+        event = event.model_copy(update=storable(dict(event)))
         try:
             return await self._append_locked(chain_id, event, once=once)
         except IntegrityError:

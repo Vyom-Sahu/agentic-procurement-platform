@@ -21,7 +21,7 @@ from procurement.db.erp import product_category
 from procurement.db.models import PurchaseRequest, QuotationDocument, Run
 from procurement.ids import uuid7
 from procurement.llm.fake import CANONICAL_SCENARIOS
-from procurement.schemas.domain import PurchaseRequestView
+from procurement.schemas.domain import PlainText, PurchaseRequestView
 
 router = APIRouter(prefix="/requests", tags=["requests"])
 
@@ -31,13 +31,13 @@ Writer = Annotated[Principal, require_scopes("requests:write")]
 
 
 class RequestCreate(BaseModel):
-    title: Annotated[str, Field(min_length=1, max_length=200)]
-    description: Annotated[str, Field(max_length=4000)] = ""
-    category: Annotated[str, Field(min_length=1, max_length=100)]
-    sku: Annotated[str, Field(min_length=1, max_length=100)]
+    title: Annotated[PlainText, Field(min_length=1, max_length=200)]
+    description: Annotated[PlainText, Field(max_length=4000)] = ""
+    category: Annotated[PlainText, Field(min_length=1, max_length=100)]
+    sku: Annotated[PlainText, Field(min_length=1, max_length=100)]
     quantity: Annotated[int, Field(gt=0, le=1_000_000)]
     needed_by: date
-    budget_inr: Annotated[float, Field(gt=0, lt=1e12, allow_inf_nan=False)]
+    budget_inr: Annotated[float, Field(ge=0.01, le=999_999_999_999.99, allow_inf_nan=False)]
     scenario: str | None = None
 
     @field_validator("needed_by")

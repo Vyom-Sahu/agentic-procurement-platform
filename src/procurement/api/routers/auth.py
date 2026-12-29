@@ -34,7 +34,10 @@ async def login(
     client = request.client.host if request.client else "unknown"
     if (wait := container.login_limiter.retry_after(client)) is not None:
         raise HTTPException(429, "too many login attempts", {"Retry-After": str(wait)})
-    user = await session.scalar(select(User).where(User.email == form.username))
+    # Postgres text cannot hold a NUL character, so no user has such a name.
+    known = "\x00" not in form.username
+    query = select(User).where(User.email == form.username)
+    user = await session.scalar(query) if known else None
     valid = await verify_password(form.password, user.password_hash if user else None)
     if user is None or not valid:
         raise HTTPException(401, "wrong email or password", {"WWW-Authenticate": "Bearer"})

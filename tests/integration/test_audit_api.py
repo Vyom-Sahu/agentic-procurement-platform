@@ -67,7 +67,7 @@ async def test_large_bodies_are_recorded_as_a_hash(
     [row] = await chain.rows()
     assert row["details"]["body"]["truncated"] is True
     assert len(row["details"]["body"]["sha256"]) == 64
-    assert "ddd" not in row["canonical"]
+    assert "d" * 100 not in row["canonical"]
 
 
 async def test_reads_are_not_audited(api: httpx.AsyncClient, chain: ApiChain, auth: Auth) -> None:
@@ -160,3 +160,48 @@ async def test_admin_endpoints_need_the_admin_scope(api: httpx.AsyncClient, auth
         assert (await api.get(path)).status_code == 401
         for role in ("requester", "approver"):
             assert (await api.get(path, headers=auth(role))).status_code == 403
+
+
+@pytest.mark.parametrize(
+    ("extra", "recorded"),
+    [
+        (r'"\ud800"', {"x": "\\ud800"}),
+        (r'"\u0000"', {"x": "\\x00"}),
+        (r'{"\ud800": 1}', {"x": {"\\ud800": 1}}),
+        ("[" * 3000 + "]" * 3000, {"too_deep": True}),
+        ("[" * 40 + "]" * 40, {"too_deep": True}),
+    ],
+    ids=["surrogate", "nul", "surrogate-key", "very-deep", "deep"],
+)
+async def test_no_body_escapes_the_audit(
+    api: httpx.AsyncClient, chain: ApiChain, auth: Auth, extra: str, recorded: dict[str, Any]
+) -> None:
+    content = json.dumps(draft())[:-1] + f', "x": {extra}}}'
+    headers = {**auth("requester"), "content-type": "application/json"}
+    response = await api.post("/requests", content=content, headers=headers)
+    [row] = await chain.rows()
+    assert row["details"]["status"] == response.status_code == 201
+    assert recorded.items() <= row["details"]["body"].items()
+    verified = (await api.get("/admin/audit/verify", headers=auth("admin"))).json()
+    assert verified["api"]["ok"]
+
+
+async def test_login_with_an_impossible_name_is_refused_and_recorded(
+    api: httpx.AsyncClient, chain: ApiChain
+) -> None:
+    form = {"username": "a\x00b", "password": "wrong-pass-phrase"}
+    assert (await api.post("/auth/token", data=form)).status_code == 401
+    [row] = await chain.rows()
+    assert row["details"]["username"] == "a\\x00b"
+
+
+async def test_text_that_cannot_be_encoded_is_refused_and_recorded(
+    api: httpx.AsyncClient, chain: ApiChain, auth: Auth
+) -> None:
+    headers = {**auth("requester"), "content-type": "application/json"}
+    content = json.dumps(draft(title="a\ud800b"))
+    response = await api.post("/requests", content=content, headers=headers)
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["loc"] == ["body", "title"]
+    [row] = await chain.rows()
+    assert row["details"]["body"]["title"] == "a\\ud800b"

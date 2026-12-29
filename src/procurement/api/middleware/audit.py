@@ -19,6 +19,7 @@ logger = logging.getLogger(__name__)
 CHANGING_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
 AUDITED_READS = {"/admin/audit", "/admin/audit/verify"}
 MAX_BODY_BYTES = 16 * 1024
+MAX_BODY_DEPTH = 32
 
 
 class JsonBodyCapture:
@@ -57,9 +58,26 @@ class JsonBodyCapture:
         if self._size > MAX_BODY_BYTES:
             return {"truncated": True, "sha256": self._digest.hexdigest()}
         try:
-            return json.loads(self._body) if self._body else None
+            body = json.loads(self._body) if self._body else None
         except ValueError:
             return {"invalid_json": True, "sha256": self._digest.hexdigest()}
+        except RecursionError:
+            return {"too_deep": True, "sha256": self._digest.hexdigest()}
+        if _deeper_than(body, MAX_BODY_DEPTH):
+            return {"too_deep": True, "sha256": self._digest.hexdigest()}
+        return body
+
+
+def _deeper_than(value: Any, limit: int) -> bool:
+    level = [value]
+    for _ in range(limit):
+        level = [
+            child
+            for item in level
+            if isinstance(item, dict | list)
+            for child in (item.values() if isinstance(item, dict) else item)
+        ]
+    return any(isinstance(item, dict | list) for item in level)
 
 
 class AuditMiddleware:

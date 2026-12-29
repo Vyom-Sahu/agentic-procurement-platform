@@ -140,6 +140,10 @@ async def _attach(
 async def _drop_unreferenced(
     session: AsyncSession, store: QuotationStore, request_id: UUID, file_hash: str
 ) -> None:
+    # The lock keeps an upload of the same file from storing it between the count and the delete.
+    await session.execute(
+        select(PurchaseRequest.id).where(PurchaseRequest.id == request_id).with_for_update()
+    )
     references = await session.scalar(
         select(func.count()).where(
             QuotationDocument.request_id == request_id, QuotationDocument.file_hash == file_hash
@@ -147,6 +151,7 @@ async def _drop_unreferenced(
     )
     if not references:
         store.delete(request_id, file_hash)
+    await session.rollback()
 
 
 @router.get("")
