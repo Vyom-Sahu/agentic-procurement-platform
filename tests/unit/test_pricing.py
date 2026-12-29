@@ -118,6 +118,12 @@ def test_score_is_the_weighted_sum() -> None:
     assert rows[1].score == pytest.approx(0.5 * 0.5 + 0.25 * 20 / 40 + 0.25)
 
 
+def test_delivery_today_after_the_needed_by_date_scores_no_delivery_points() -> None:
+    late = request(needed_by=date.today() - timedelta(days=1))
+    [row] = ranked([quote(1, delivery_days=0)], late)
+    assert row.score == pytest.approx(0.5 + 0.25 * 0.5)
+
+
 def test_within_budget_beats_a_better_score() -> None:
     better, cheaper = quote(1, ("LAP", 10, 105.0)), quote(2, ("LAP", 10, 100.0), delivery_days=90)
     rows = ranked([better, cheaper], request(budget_inr=1200.0), profile(1, 1.0), profile(2, 0.2))

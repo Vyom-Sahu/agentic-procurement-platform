@@ -3,6 +3,7 @@ from typing import Any
 from uuid import uuid4
 
 import pytest
+from asyncpg.pgproto.pgproto import UUID as DriverUUID
 from langchain_core.runnables import RunnableConfig
 from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.graph import END, START, StateGraph
@@ -10,7 +11,7 @@ from langgraph.graph.state import CompiledStateGraph
 
 from procurement.api.main import create_app
 from procurement.config import get_settings
-from procurement.orchestration.persistence import open_persistence
+from procurement.orchestration.persistence import open_persistence, serializer
 from procurement.orchestration.ports import ns
 from procurement.orchestration.state import ProcurementState
 from procurement.schemas.domain import (
@@ -133,3 +134,12 @@ async def test_startup_without_the_tables_says_what_to_run(
         async with app.router.lifespan_context(app):
             pass
     assert app.state.ready is False
+
+
+async def test_driver_uuids_are_restored_without_a_warning(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    original = DriverUUID(str(uuid4()))
+    with caplog.at_level(logging.WARNING, logger="langgraph"):
+        restored = serializer().loads_typed(serializer().dumps_typed(original))
+    assert (restored, caplog.records) == (original, [])

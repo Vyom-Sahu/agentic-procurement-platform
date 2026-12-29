@@ -24,6 +24,9 @@ from procurement.schemas import domain, planning
 
 Pool = AsyncConnectionPool[AsyncConnection[DictRow]]
 
+# Ids read through asyncpg are instances of this subclass of uuid.UUID.
+DRIVER_UUID = ("asyncpg.pgproto.pgproto", "UUID")
+
 CHECKPOINT_TABLES = ("checkpoints", "checkpoint_blobs", "checkpoint_writes")
 STORE_TABLES = ("store",)
 SEMANTIC_STORE_TABLES = ("store_vectors",)
@@ -36,14 +39,15 @@ class Persistence:
 
 
 def serializer() -> JsonPlusSerializer:
-    """Only our own models may be rebuilt from a checkpoint, besides the built-in safe types."""
+    """Only our own models may be rebuilt from a checkpoint, besides the built-in safe types and
+    the UUID class of the database driver."""
     models = {
         (model.__module__, model.__name__)
         for module in (domain, planning)
         for _, model in inspect.getmembers(module, inspect.isclass)
         if issubclass(model, BaseModel) and model is not BaseModel
     }
-    return JsonPlusSerializer(allowed_msgpack_modules=sorted(models))
+    return JsonPlusSerializer(allowed_msgpack_modules=sorted(models | {DRIVER_UUID}))
 
 
 def build_persistence(pool: Pool, settings: Settings) -> Persistence:

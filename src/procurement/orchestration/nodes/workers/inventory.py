@@ -1,7 +1,7 @@
 """Inventory check: a model writes the SQL, the erp-sql server guards it, code reads the rows.
 
-Stock levels inform the decision but are not essential, so every failure degrades to an unknown
-status instead of failing the run.
+Stock levels inform the decision but are not essential, so a failed tool or an unusable model
+answer degrades to an unknown status instead of failing the run.
 """
 
 from typing import Any

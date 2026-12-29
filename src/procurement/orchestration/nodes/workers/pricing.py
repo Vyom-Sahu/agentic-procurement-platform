@@ -143,7 +143,9 @@ def _delivery_fit(days: int | None, needed_by: date) -> float:
     if days is None:
         return UNKNOWN
     available = (needed_by - date.today()).days
-    return 1.0 if days <= available else max(0.0, available / days)
+    if days <= available:
+        return 1.0
+    return max(0.0, available / days) if days > 0 else 0.0
 
 
 def _performance(profile: SupplierProfile | None) -> float:
@@ -155,7 +157,7 @@ def _performance(profile: SupplierProfile | None) -> float:
 async def _add_rationales(
     rows: list[PriceRow], request: PurchaseRequestView, config: RunnableConfig
 ) -> list[str]:
-    """Fill in the rationale of each row; the ranking stands even when the model fails."""
+    """Fill in the rationale of each row; the ranking stands when the answer is unusable."""
     facts = {
         "budget_inr": request.budget_inr,
         "needed_by": request.needed_by.isoformat(),
