@@ -13,7 +13,7 @@ can be replaced on its own.
 | Identity | Local users and signed tokens | A `TokenVerifier` for OIDC that checks tokens against the provider's JWKS | `auth/protocol.py` |
 | Console session | Token in sessionStorage | An httpOnly cookie set by a backend login | `console/src/api/client.ts` |
 | Document storage | Docker volume | Object storage with the same path, `<request id>/<sha256>.pdf` | `quotations/storage.py` |
-| Database | Postgres in Docker | Managed Postgres. Each role has a DSN setting, such as `APP_DSN`, that replaces the composed address; pass it to the containers in `docker-compose.yml` | `config.py` |
+| Database | Postgres in Docker | Managed Postgres. Each role has a DSN setting, such as `APP_DSN`, that replaces the composed address; pass it to the containers in `docker-compose.yml`. `LANGGRAPH_DSN` must keep the option `-csearch_path=langgraph,public` | `config.py` |
 | Embeddings | Small local model | The company's embedding endpoint | `embeddings` |
 | Language models | Simulated, or the Anthropic API | Other model IDs through settings, or Claude on AWS Bedrock or Google Cloud Vertex AI | `llm/factory.py` |
 | Secrets | `.env` file | A vault that provides environment variables | `config.py` |

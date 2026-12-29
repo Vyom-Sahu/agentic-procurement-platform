@@ -86,11 +86,13 @@ before step 3 passes.
 1. For another local model, change `FASTEMBED_MODEL` in `src/procurement/embeddings/__init__.py` to a
    model that fastembed supports. For a hosted provider, implement the `VoyageEmbeddings` class or
    one like it, and let `prewarm.py` skip the download for that provider.
-2. Set `EMBEDDING_DIM`, and for a hosted provider `EMBEDDINGS_PROVIDER`, in `.env`.
+2. Set `EMBEDDING_DIM`, and for a hosted provider `EMBEDDINGS_PROVIDER` and its API key, in `.env`.
+   Also add the key to the `api` service in `docker-compose.yml`, which passes on only the
+   settings it lists.
 3. Run `make prewarm-models`. It fails when `EMBEDDING_DIM` does not fit the model.
-4. Stop the API with `docker compose stop api`. If the size changed, the tables must be created
-   again. As the schema owner, drop `rag.chunks`, `rag.documents`, `langgraph.store_vectors` and
-   `langgraph.vector_migrations`.
+4. Stop the API with `docker compose stop api`. Vectors of different models cannot be compared,
+   even at the same size, so the tables must be created again. As the schema owner, drop
+   `rag.chunks`, `rag.documents`, `langgraph.store_vectors` and `langgraph.vector_migrations`.
 5. Run `docker compose build`, `make migrate`, `make ingest` and `make up`.
 
 Notes on suppliers written before the change are kept, but similarity search no longer finds them.
