@@ -38,9 +38,13 @@ REJECTED = {
     # CTE names out of scope: Postgres would resolve these to the system catalog.
     "SELECT * FROM (WITH pg_roles AS (SELECT 1) SELECT * FROM pg_roles) a, pg_roles": "pg_roles",
     "WITH pg_roles AS (SELECT * FROM pg_roles) SELECT * FROM pg_roles": "erp.pg_roles",
+    # Postgres folds the unquoted name to lower case, so it is not the quoted CTE.
+    'WITH "PG_USER" AS (SELECT 1) SELECT usename FROM PG_USER': "erp.PG_USER",
+    'WITH pg_user AS (SELECT 1) SELECT * FROM "PG_USER"': "erp.PG_USER",
 }
 
 ALLOWED = [
+    "WITH Low AS (SELECT sku FROM erp.inventory) SELECT * FROM LOW",
     "SELECT s.name, sum(o.qty * o.unit_price_inr) AS spend FROM erp.purchase_orders o "
     "JOIN erp.suppliers s ON s.id = o.supplier_id GROUP BY s.name ORDER BY spend DESC LIMIT 5",
     "SELECT count(*), avg(on_time_rate), stddev(defect_rate), "

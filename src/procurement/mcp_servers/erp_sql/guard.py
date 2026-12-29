@@ -118,8 +118,19 @@ def _check_table(table: exp.Table) -> None:
         return
     if table.db:
         raise GuardRejection(f"schema {table.db} is not allowed, only {ERP_SCHEMA}")
-    if table.name not in _visible_ctes(table):
+    if _resolved(table.this) not in _visible_ctes(table):
         raise GuardRejection(f"table {table.name} must be written as {ERP_SCHEMA}.{table.name}")
+
+
+def _resolved(identifier: exp.Expr) -> str:
+    """The name Postgres looks up: unquoted identifiers are folded to lower case (ASCII only)."""
+    if identifier.args.get("quoted"):
+        return identifier.name
+    return "".join(char.lower() if char.isascii() else char for char in identifier.name)
+
+
+def _cte_names(ctes: list[exp.Expr]) -> set[str]:
+    return {_resolved(cte.args["alias"].this) for cte in ctes}
 
 
 def _visible_ctes(table: exp.Table) -> set[str]:
@@ -135,13 +146,13 @@ def _visible_ctes(table: exp.Table) -> set[str]:
             earlier = parent.expressions
             if not parent.args.get("recursive"):
                 earlier = earlier[: earlier.index(node)]
-            names |= {cte.alias for cte in earlier}
+            names |= _cte_names(earlier)
             if parent.parent is None:
                 break
             node = parent.parent
             continue
         with_clause = parent.args.get("with_")
         if with_clause is not None:
-            names |= {cte.alias for cte in with_clause.expressions}
+            names |= _cte_names(with_clause.expressions)
         node = parent
     return names
