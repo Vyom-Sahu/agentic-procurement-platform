@@ -28,7 +28,7 @@ export function validate(values: FormValues, now = new Date()): FieldErrors {
     errors.quantity = "A whole number from 1 to 1,000,000";
   }
   const budget = Number(values.budget_inr);
-  if (!(budget >= 0.01 && budget <= 999_999_999_999.99)) errors.budget_inr = "A positive amount";
+  if (!(budget >= 0.01 && budget <= 999_999_999_999.99)) errors.budget_inr = "An amount from 0.01 to 999,999,999,999.99";
   // ISO dates compare correctly as text.
   if (!(values.needed_by > localDate(now))) errors.needed_by = "A date after today";
   return errors;
