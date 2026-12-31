@@ -165,6 +165,8 @@ Revision of 2026-12-27:
 - Quotations are uploaded with each request instead of being registered in the ERP beforehand.
 - Nobody decides their own request, whatever their role.
 - Exceeding the budget requires approval, whatever the amount.
+- A quotation whose printed numbers do not add up requires approval, whatever the amount
+  (added 2026-12-31).
 - Amounts are in Indian rupees. Approval is required from INR 5,00,000.
 - Decisions are approve or reject. Asking for changes, a tracing dashboard, a golden-dataset
   evaluation and a manual recovery endpoint were left out; see the

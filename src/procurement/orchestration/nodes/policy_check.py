@@ -21,7 +21,7 @@ from procurement.tools.sanitize import frame
 logger = logging.getLogger(__name__)
 
 # Findings with these codes come from code only.
-COMPUTED_CODES = {"budget_exceeded", "category_restricted"}
+COMPUTED_CODES = {"arithmetic_mismatch", "budget_exceeded", "category_restricted"}
 
 POLICY_PROMPT = """\
 You check a planned purchase against company policy. List the policy rules that apply to it, each
@@ -50,7 +50,9 @@ async def policy_check(
         return Command(goto="error_handler", update={"errors": [error]})
 
     request, best = state["request"], comparison.rows[0]
-    rules = evaluate_rules(best.comparable_total_inr, request.budget_inr, request.category)
+    rules = evaluate_rules(
+        best.comparable_total_inr, request.budget_inr, request.category, best.warnings
+    )
     chunks = await get_retriever().hybrid_search(_query(request, best, rules), doc_type="policy")
     found = await _policy_findings(request, best, chunks, config) if chunks else []
     policy = PolicyCheck(
@@ -94,6 +96,14 @@ def _computed_findings(rules: RuleResult, category: str) -> list[PolicyFinding]:
                 code="budget_exceeded",
                 text=f"over budget by {format_inr(rules.over_by_inr)} ({rules.over_by_pct}%)",
                 citation_id="computed:budget",
+            )
+        )
+    if rules.arithmetic_mismatch:
+        findings.append(
+            PolicyFinding(
+                code="arithmetic_mismatch",
+                text="the numbers printed on the quotation do not add up",
+                citation_id="computed:arithmetic",
             )
         )
     return findings

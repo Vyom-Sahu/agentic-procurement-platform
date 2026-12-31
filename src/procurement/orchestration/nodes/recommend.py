@@ -81,9 +81,13 @@ def compose(draft: RecommendationDraft, state: ProcurementState) -> Recommendati
         )
         risks = ["model_choice_replaced"]
 
-    rules = evaluate_rules(chosen.comparable_total_inr, request.budget_inr, request.category)
+    rules = evaluate_rules(
+        chosen.comparable_total_inr, request.budget_inr, request.category, chosen.warnings
+    )
     if rules.over_budget and any(row.within_budget for row in rows):
         risks.append("over_budget_choice")
+    if rules.arithmetic_mismatch:
+        risks.append("arithmetic_mismatch")
     if policy.policy_context_missing:
         risks.append("policy_context_missing")
     gaps = _data_gaps(state)

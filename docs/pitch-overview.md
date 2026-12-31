@@ -13,7 +13,8 @@ the reasons for a choice are rarely written down.
    earlier decisions.
 3. Code ranks the offers by price, delivery time and supplier performance, with offers inside the
    budget first.
-4. Code applies the policy. Orders from INR 5,00,000 and orders over budget need an approver.
+4. Code applies the policy. Orders from INR 5,00,000, orders over budget and quotations whose numbers
+   do not add up need an approver.
 5. The approver sees the comparison, the reasoning, missing data and warnings, and decides. Nobody
    can approve their own request.
 6. The platform drafts the purchase order, remembers the outcome and keeps a tamper-evident record.

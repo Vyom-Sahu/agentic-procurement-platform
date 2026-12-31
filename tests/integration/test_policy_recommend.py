@@ -88,6 +88,34 @@ async def test_restricted_category_needs_approval(
     assert state["recommendation"].approval_required
 
 
+async def test_misprinted_total_needs_approval(run: Any, database: str) -> None:
+    async with changed_extraction(database, CHAIRS[0], total=100000.0):
+        state = await run(CHAIRS[:1], "small-order", budget_inr=300000.0, **CHAIR_REQUEST)
+    policy, recommendation = state["policy"], state["recommendation"]
+    assert recommendation.total_inr == 100000.0
+    assert (policy.over_budget, policy.required_role) == (False, "approver")
+    assert [finding.code for finding in policy.findings][0] == "arithmetic_mismatch"
+    assert recommendation.approval_required
+    assert "arithmetic_mismatch" in recommendation.risks
+    assert "__interrupt__" in state
+
+
+async def test_a_lower_ranked_choice_with_wrong_numbers_needs_approval(run: Any) -> None:
+    state = await run(CHAIRS, "small-order", budget_inr=300000.0, **CHAIR_REQUEST)
+    assert not state["policy"].approval_required
+    row = state["comparison"].rows[1]
+    row.warnings.append("total_mismatch:200000.00:100000.00")
+    draft = RecommendationDraft(
+        chosen_supplier_id=row.supplier_id,
+        alternatives=[],
+        rationale="r",
+        risks=[],
+        citations=[],
+        confidence=0.5,
+    )
+    assert compose(draft, state).approval_required
+
+
 async def test_budget_rule_is_computed_whatever_the_model_says(run: Any) -> None:
     state = await run(CHAIRS, "over-budget", budget_inr=240000.0, **CHAIR_REQUEST)
     policy, recommendation = state["policy"], state["recommendation"]
