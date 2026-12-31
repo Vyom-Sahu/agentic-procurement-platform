@@ -2,12 +2,12 @@
 
 import json
 from collections.abc import AsyncIterator
-from datetime import datetime
+from datetime import MAXYEAR, MINYEAR, datetime
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Query
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel
+from pydantic import AfterValidator, BaseModel
 
 from procurement.api.deps import ContainerDep, require_scopes
 from procurement.audit.service import ChainStatus
@@ -36,6 +36,13 @@ class AuditPage(BaseModel):
     next_before_id: int | None
 
 
+def _convertible(value: datetime) -> datetime:
+    """Refuse the first and last year, which can leave the calendar when converted to UTC."""
+    if not MINYEAR < value.year < MAXYEAR:
+        raise ValueError(f"the year must be between {MINYEAR + 1} and {MAXYEAR - 1}")
+    return value
+
+
 @router.get("/audit")
 async def list_audit(
     _: Admin,
@@ -43,7 +50,7 @@ async def list_audit(
     actor_id: PlainText | None = None,
     event_type: PlainText | None = None,
     chain_id: PlainText | None = None,
-    since: datetime | None = None,
+    since: Annotated[datetime, AfterValidator(_convertible)] | None = None,
     before_id: Annotated[int | None, Query(ge=1, le=2**63 - 1)] = None,
     limit: Annotated[int, Query(ge=1, le=200)] = 50,
 ) -> AuditPage:

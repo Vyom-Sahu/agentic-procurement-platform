@@ -224,6 +224,8 @@ async def test_every_json_media_type_is_recorded_with_its_body(
     [
         "/admin/audit?actor_id=%00",
         "/admin/audit?before_id=99999999999999999999999",
+        "/admin/audit?since=0001-01-01T00:00:00%2B14:00",
+        "/admin/audit?since=9999-12-31T23:59:59-14:00",
         "/suppliers?category=%00",
         f"/runs/{UUID(int=1)}/timeline?after_seq=99999999999999999999999",
     ],
